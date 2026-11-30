@@ -2556,6 +2556,28 @@ export function getBodyForLanguage(item, lang = 'English') {
 
 const SEED_IDS_SET = new Set(INITIAL_SACRED_ITEMS.map((i) => String(i.id)));
 
+function scoreApprovedItems(rawQuery, approvedList) {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if (!q) return approvedList.slice(0, 6);
+  const scoredItems = [];
+  for (const item of approvedList) {
+    const titleL = (item.title || '').toLowerCase();
+    const catL = (item.category || '').toLowerCase();
+    const descL = (item.description || '').toLowerCase();
+    const tagsL = (item.tags || []).join(' ').toLowerCase();
+    let score = 0;
+    if (titleL === q) score += 150;
+    else if (titleL.startsWith(q)) score += 100;
+    else if (titleL.includes(q)) score += 75;
+    if (tagsL.includes(q)) score += 45;
+    if (catL.includes(q)) score += 35;
+    if (descL.includes(q)) score += 25;
+    if (score > 0) scoredItems.push({ item, score });
+  }
+  scoredItems.sort((a, b) => b.score - a.score || (b.item.views || 0) - (a.item.views || 0));
+  return scoredItems.map((s) => s.item);
+}
+
 export default function App() {
   // 1. Dark Mode State (persisted in localStorage)
   const [darkMode, setDarkMode] = useState(() => {
@@ -2878,12 +2900,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try {
-      try { localStorage.setItem('sanatan_setu_items_v6', JSON.stringify(items)); } catch (quotaErr) {}
-      if (isDbHydratedRef.current) {
-        SanatanUnlimitedDB.saveItems(items);
-      }
-    } catch (e) {}
+    const timer = setTimeout(() => {
+      try {
+        try { localStorage.setItem('sanatan_setu_items_v6', JSON.stringify(items)); } catch (quotaErr) {}
+        if (isDbHydratedRef.current) {
+          SanatanUnlimitedDB.saveItems(items);
+        }
+      } catch (e) {}
+    }, 120);
+    return () => clearTimeout(timer);
   }, [items]);
 
   useEffect(() => {
@@ -2900,117 +2925,148 @@ export default function App() {
     } catch (e) {}
   }, [currentCount, lifetimeCount]);
 
-  // Clean Path Routing (SEO-Friendly Real URLs: /scripture/:id, /hi/scripture/:id, /or/scripture/:id, /naam-jaap-counter, /radha-naam-jaap-counter, /admin-portal)
+  // Keep latest items in a ref so popstate/Back never re-registers or lags
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const isPopstateNavRef = useRef(false);
+
+  const syncFromUrl = useCallback((isFromPopstate = false) => {
+    if (typeof window === 'undefined') return;
+    if (isFromPopstate) isPopstateNavRef.current = true;
+    const currentItems = itemsRef.current;
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    const hash = window.location.hash.replace(/^#\/?/, '');
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+
+    // Private Admin Portal route (/admin-portal or legacy #admin)
+    if (path === '/admin-portal' || path === '/admin' || hash === 'admin') {
+      setSelectedItem(null);
+      setActiveView('admin');
+      return;
+    }
+
+    // Dedicated Naam Jaap Mantra Counter URLs
+    const mantraRouteMap = {
+      '/naam-jaap-counter': null,
+      '/radha-naam-jaap-counter': 'radha-naam',
+      '/ram-naam-jaap-counter': 'jai-shri-ram',
+      '/om-namah-shivaya-counter': 'om-namah-shivaya',
+      '/gayatri-mantra-108-counter': 'gayatri-jaap',
+      '/hare-krishna-jaap-counter': 'hare-krishna'
+    };
+    if (Object.prototype.hasOwnProperty.call(mantraRouteMap, path) || hash === 'jaap') {
+      setSelectedItem(null);
+      setActiveView('jaap');
+      const mId = mantraRouteMap[path];
+      if (mId) {
+        setIsCustomMantra(false);
+        setSelectedMantraId(mId);
+      }
+      return;
+    }
+
+    // Localized or default Scripture URLs: /scripture/:id, /hi/scripture/:id, /or/scripture/:id
+    const scriptureMatch = path.match(/^\/(?:(hi|or)\/)?scripture\/([^/]+)$/);
+    if (scriptureMatch) {
+      const langPrefix = scriptureMatch[1];
+      const slug = decodeURIComponent(scriptureMatch[2]);
+      const found = currentItems.find((i) => String(i.id) === slug && (i.status === 'approved' || i.isApproved));
+      if (found) {
+        setActiveView('home');
+        setSelectedItem(found);
+        setDetailLang(langPrefix === 'hi' ? 'Hindi' : langPrefix === 'or' ? 'Odia' : 'English');
+        return;
+      }
+    }
+
+    // Legacy #article/:id support
+    if (hash.startsWith('article/')) {
+      const slug = decodeURIComponent(hash.slice('article/'.length));
+      const found = currentItems.find((i) => String(i.id) === slug && (i.status === 'approved' || i.isApproved));
+      if (found) {
+        setActiveView('home');
+        setSelectedItem(found);
+        setDetailLang(found.language || 'English');
+        return;
+      }
+    }
+
+    // Category URL: /category/:slug
+    const catMatch = path.match(/^\/category\/([^/]+)$/);
+    if (catMatch) {
+      const slug = decodeURIComponent(catMatch[1]).toLowerCase();
+      const catObj = CATEGORIES.find((c) => c.id.toLowerCase().replace(/\s+/g, '-') === slug || c.id.toLowerCase() === slug);
+      if (catObj) {
+        setSelectedItem(null);
+        setSelectedCategory(catObj.id);
+        setActiveView('home');
+        return;
+      }
+    }
+
+    // Static info pages
+    if (['/about', '/contact', '/privacy', '/disclaimer'].includes(path)) {
+      setSelectedItem(null);
+      setActiveView(path.slice(1));
+      return;
+    }
+
+    setSelectedItem(null);
+    setSelectedCategory('All');
+    setActiveView('home');
+  }, []);
+
+  // Register popstate / hashchange / shortcut ONCE for instant Back navigation
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const syncFromUrl = () => {
-      const path = window.location.pathname.replace(/\/+$/, '') || '/';
-      const hash = window.location.hash.replace(/^#\/?/, '');
+    syncFromUrl(true);
+    const onPop = () => syncFromUrl(true);
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
 
-      // Private Admin Portal route (/admin-portal or legacy #admin)
-      if (path === '/admin-portal' || path === '/admin' || hash === 'admin') {
-        setSelectedItem(null);
-        setActiveView('admin');
-        return;
-      }
-
-      // Dedicated Naam Jaap Mantra Counter URLs
-      const mantraRouteMap = {
-        '/naam-jaap-counter': null,
-        '/radha-naam-jaap-counter': 'radha-naam',
-        '/ram-naam-jaap-counter': 'jai-shri-ram',
-        '/om-namah-shivaya-counter': 'om-namah-shivaya',
-        '/gayatri-mantra-108-counter': 'gayatri-jaap',
-        '/hare-krishna-jaap-counter': 'hare-krishna'
-      };
-      if (Object.prototype.hasOwnProperty.call(mantraRouteMap, path) || hash === 'jaap') {
-        setSelectedItem(null);
-        setActiveView('jaap');
-        const mId = mantraRouteMap[path];
-        if (mId) {
-          setIsCustomMantra(false);
-          setSelectedMantraId(mId);
-        }
-        return;
-      }
-
-      // Localized or default Scripture URLs: /scripture/:id, /hi/scripture/:id, /or/scripture/:id
-      const scriptureMatch = path.match(/^\/(?:(hi|or)\/)?scripture\/([^/]+)$/);
-      if (scriptureMatch) {
-        const langPrefix = scriptureMatch[1];
-        const slug = decodeURIComponent(scriptureMatch[2]);
-        const found = items.find((i) => String(i.id) === slug && (i.status === 'approved' || i.isApproved));
-        if (found) {
-          setActiveView('home');
-          setSelectedItem(found);
-          setDetailLang(langPrefix === 'hi' ? 'Hindi' : langPrefix === 'or' ? 'Odia' : 'English');
-          return;
-        }
-      }
-
-      // Legacy #article/:id support
-      if (hash.startsWith('article/')) {
-        const slug = decodeURIComponent(hash.slice('article/'.length));
-        const found = items.find((i) => String(i.id) === slug && (i.status === 'approved' || i.isApproved));
-        if (found) {
-          setActiveView('home');
-          setSelectedItem(found);
-          setDetailLang(found.language || 'English');
-          return;
-        }
-      }
-
-      // Category URL: /category/:slug
-      const catMatch = path.match(/^\/category\/([^/]+)$/);
-      if (catMatch) {
-        const slug = decodeURIComponent(catMatch[1]).toLowerCase();
-        const catObj = CATEGORIES.find((c) => c.id.toLowerCase().replace(/\s+/g, '-') === slug || c.id.toLowerCase() === slug);
-        if (catObj) {
-          setSelectedItem(null);
-          setSelectedCategory(catObj.id);
-          setActiveView('home');
-          return;
-        }
-      }
-
-      // Static info pages
-      if (['/about', '/contact', '/privacy', '/disclaimer'].includes(path)) {
-        setSelectedItem(null);
-        setActiveView(path.slice(1));
-        return;
-      }
-
-      if (path === '/' && !hash) {
-        setSelectedItem(null);
-        setActiveView('home');
-      }
-    };
-
-    syncFromUrl();
-    window.addEventListener('popstate', syncFromUrl);
-    window.addEventListener('hashchange', syncFromUrl);
-
-    // Keyboard shortcut Ctrl+Shift+A to open hidden Admin Portal
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
         setSelectedItem(null);
         setActiveView('admin');
-        try { window.history.pushState({}, '', '/admin-portal'); } catch (err) {}
       }
     };
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      window.removeEventListener('popstate', syncFromUrl);
-      window.removeEventListener('hashchange', syncFromUrl);
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onPop);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [items]);
+  }, [syncFromUrl]);
 
-  // Keep browser URL bar in sync with clean SEO paths
+  // If user landed directly on a custom uploaded scripture URL before /api/sync finished, open it once loaded
+  useEffect(() => {
+    if (typeof window === 'undefined' || selectedItem) return;
+    const path = window.location.pathname.replace(/\/+$/, '');
+    const m = path.match(/^\/(?:(hi|or)\/)?scripture\/([^/]+)$/);
+    if (m) {
+      const slug = decodeURIComponent(m[2]);
+      const found = items.find((i) => String(i.id) === slug && (i.status === 'approved' || i.isApproved));
+      if (found) {
+        isPopstateNavRef.current = true;
+        setSelectedItem(found);
+        setDetailLang(m[1] === 'hi' ? 'Hindi' : m[1] === 'or' ? 'Odia' : 'English');
+      }
+    }
+  }, [items.length]);
+
+  // Keep browser URL bar in sync with clean SEO paths (single source of truth; skips pushState on Back/Forward)
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (isPopstateNavRef.current) {
+      isPopstateNavRef.current = false;
+      return;
+    }
     try {
       let targetPath = '/';
       if (selectedItem) {
@@ -3383,23 +3439,8 @@ export default function App() {
     const matchedCategories = CATEGORIES.filter(
       (cat) => cat.name.toLowerCase().includes(q) || cat.sanskrit.toLowerCase().includes(q) || cat.description.toLowerCase().includes(q)
     );
-    const scoredItems = [];
-    for (const item of approvedItems) {
-      const titleL = item.title.toLowerCase();
-      const catL = item.category.toLowerCase();
-      const descL = (item.description || '').toLowerCase();
-      const tagsL = (item.tags || []).join(' ').toLowerCase();
-      let score = 0;
-      if (titleL === q) score += 120;
-      else if (titleL.startsWith(q)) score += 90;
-      else if (titleL.includes(q)) score += 70;
-      if (tagsL.includes(q)) score += 45;
-      if (catL.includes(q)) score += 35;
-      if (descL.includes(q)) score += 25;
-      if (score > 0) scoredItems.push({ item, score });
-    }
-    scoredItems.sort((a, b) => b.score - a.score || (b.item.views || 0) - (a.item.views || 0));
-    return { isJaapMatch, matchedCategories, matchedItems: scoredItems.map((s) => s.item), totalCount: scoredItems.length };
+    const matchedItems = scoreApprovedItems(q, approvedItems);
+    return { isJaapMatch, matchedCategories, matchedItems, totalCount: matchedItems.length };
   }, [searchQuery, approvedItems]);
 
   const handleVoiceSearch = () => {
@@ -3519,19 +3560,15 @@ export default function App() {
   }, [approvedItems, showToast]);
 
   const handleOpenItem = (item) => {
-    setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, views: (it.views || 0) + 1 } : it)));
     setSelectedItem({ ...item, views: (item.views || 0) + 1 });
     setDetailLang(selectedLanguageFilter !== 'All' ? selectedLanguageFilter : 'English');
     setIsSearchFocused(false);
-    if (typeof window !== 'undefined') {
-      try {
-        window.history.pushState({ sanatanView: activeView, itemId: item.id, catId: selectedCategory }, '', `/scripture/${encodeURIComponent(item.id)}`);
-      } catch (e) {}
-    }
+    setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, views: (it.views || 0) + 1 } : it)));
   };
 
   const handleExecuteGoogleSearch = (overrideQuery) => {
-    const q = String(overrideQuery !== undefined ? overrideQuery : searchQuery).trim();
+    const isOverride = overrideQuery !== undefined;
+    const q = String(isOverride ? overrideQuery : searchQuery).trim();
     if (!q) {
       setIsSearchFocused(true);
       return;
@@ -3544,8 +3581,8 @@ export default function App() {
       showToast('📿 Redirected to 108-Bead Naam Jaap Counter!');
       return;
     }
-    const topMatches = googleSearchData.matchedItems;
-    if (activeSuggestionIdx >= 0 && topMatches[activeSuggestionIdx]) {
+    const topMatches = scoreApprovedItems(q, approvedItems);
+    if (!isOverride && activeSuggestionIdx >= 0 && topMatches[activeSuggestionIdx]) {
       handleOpenItem(topMatches[activeSuggestionIdx]);
       return;
     }
@@ -3566,7 +3603,13 @@ export default function App() {
     setIsSpeaking(false);
     setSelectedItem(null);
     if (typeof window !== 'undefined') {
-      try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+      const target = selectedCategory !== 'All'
+        ? `/category/${encodeURIComponent(selectedCategory.toLowerCase().replace(/\s+/g, '-'))}`
+        : '/';
+      try {
+        isPopstateNavRef.current = true;
+        window.history.replaceState({}, '', target);
+      } catch (e) {}
     }
   };
 
