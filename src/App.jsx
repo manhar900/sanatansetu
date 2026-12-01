@@ -453,24 +453,18 @@ export const SacredImageFrame = ({
   };
 
   return (
-    <div className={`relative overflow-hidden bg-[#1C0F0A] select-none ${className}`}>
-      <img
-        src={imgSrc}
-        alt=""
-        aria-hidden="true"
-        onError={handleError}
-        className="absolute inset-0 w-full h-full object-cover object-center scale-125 blur-xl opacity-65 pointer-events-none"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25 pointer-events-none" />
+    <div className={`relative overflow-hidden bg-gradient-to-br from-[#2A140B] via-[#1C0F0A] to-[#120804] select-none ${className}`}>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20 pointer-events-none" />
       <img
         src={imgSrc}
         alt={alt}
         loading="lazy"
+        decoding="async"
         onError={handleError}
-        className={`relative z-[1] w-full h-full transition-transform duration-700 ${
+        className={`relative z-[1] w-full h-full transition-transform duration-500 ${
           mode === 'cover-top'
             ? 'object-cover object-[center_20%]'
-            : 'object-contain object-center p-1 drop-shadow-[0_8px_20px_rgba(0,0,0,0.6)]'
+            : 'object-contain object-center p-1'
         } ${imgClassName}`}
       />
     </div>
@@ -2670,6 +2664,15 @@ export default function App() {
   const [selectedLanguageFilter, setSelectedLanguageFilter] = useState('All');
   const [selectedMediaFormat, setSelectedMediaFormat] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef(null);
+  const dismissKeyboard = useCallback(() => {
+    try {
+      searchInputRef.current?.blur();
+      if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    } catch (e) {}
+  }, []);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
   const [isVoiceListening, setIsVoiceListening] = useState(false);
@@ -2937,6 +2940,8 @@ export default function App() {
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
     const hash = window.location.hash.replace(/^#\/?/, '');
 
+    dismissKeyboard();
+    setIsSearchFocused(false);
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -3560,9 +3565,10 @@ export default function App() {
   }, [approvedItems, showToast]);
 
   const handleOpenItem = (item) => {
+    dismissKeyboard();
+    setIsSearchFocused(false);
     setSelectedItem({ ...item, views: (item.views || 0) + 1 });
     setDetailLang(selectedLanguageFilter !== 'All' ? selectedLanguageFilter : 'English');
-    setIsSearchFocused(false);
     setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, views: (it.views || 0) + 1 } : it)));
   };
 
@@ -3573,6 +3579,7 @@ export default function App() {
       setIsSearchFocused(true);
       return;
     }
+    dismissKeyboard();
     saveRecentSearch(q);
     setIsSearchFocused(false);
     const qLower = q.toLowerCase();
@@ -3599,6 +3606,8 @@ export default function App() {
   };
 
   const handleCloseItem = () => {
+    dismissKeyboard();
+    setIsSearchFocused(false);
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     setIsSpeaking(false);
     setSelectedItem(null);
@@ -4270,6 +4279,7 @@ export default function App() {
                   >
                     <Search className="w-5 h-5 ml-5 text-[#EA580C] shrink-0" />
                     <input
+                      ref={searchInputRef}
                       type="text"
                       value={searchQuery}
                       onFocus={() => setIsSearchFocused(true)}
@@ -4344,7 +4354,7 @@ export default function App() {
                             ? `🔍 Instant Suggestions (${googleSearchData.totalCount} matches)`
                             : '🔥 Popular Sacred Searches & Instant Page Links'}
                         </span>
-                        <button type="button" onClick={() => setIsSearchFocused(false)} className="text-xs font-extrabold text-[#EA580C] hover:underline">
+                        <button type="button" onClick={() => { dismissKeyboard(); setIsSearchFocused(false); }} className="text-xs font-extrabold text-[#EA580C] hover:underline">
                           Close ✕
                         </button>
                       </div>
@@ -5251,7 +5261,7 @@ export default function App() {
 
       {/* Sacred Item Detail Reader Modal */}
       {selectedItem && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto" onClick={handleCloseItem}>
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-6 overflow-y-auto" onClick={handleCloseItem}>
           <article onClick={(e) => e.stopPropagation()} className={`rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto border shadow-2xl relative ${darkMode ? 'bg-[#160F0A] border-amber-500/30 text-amber-50' : 'bg-[#FFFBEB] border-amber-900/20 text-[#2C1A12]'}`}>
             <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
               <button type="button" onClick={handleCloseItem} className="px-3.5 py-2 rounded-full bg-black/75 hover:bg-[#EA580C] text-white text-xs font-extrabold flex items-center gap-1.5 border border-white/20 shadow-lg">
