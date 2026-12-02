@@ -1,0 +1,47 @@
+/* Sanatan Setu Library — Modern Indian Heritage Editorial Design System */
+:root {
+  --ivory: #FBF8F1;
+  --parchment: #F3ECE0;
+  --maroon: #6B1D1D;
+  --maroon-deep: #4A1215;
+  --gold: #B08946;
+  --gold-soft: #D4B475;
+  --charcoal: #1C1917;
+  --sepia: #5C4D42;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, serif;
+}
+
+.font-devanagari {
+  font-family: 'Noto Serif Devanagari', Georgia, serif;
+}
+
+.font-sans-clean {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Subtle traditional Indian lattice / jaali background watermark */
+.heritage-jaali-bg {
+  background-image: radial-gradient(rgba(176, 137, 70, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.heritage-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(176, 137, 70, 0.55), transparent);
+}
+
+.heritage-plate {
+  position: relative;
+  border: 1px solid rgba(176, 137, 70, 0.35);
+}
+
+.heritage-plate::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(176, 137, 70, 0.22);
+  pointer-events: none;
+}

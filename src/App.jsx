@@ -8,6 +8,7 @@ import {
   Check, AlertCircle, FileText
 } from 'lucide-react';
 import { FULL_SACRED_CONTENT_MAP } from './data/sacredContent';
+import './heritage.css';
 
 // Change your default Admin Password here (or set VITE_ADMIN_PASSWORD in Vercel Environment Variables)
 export const DEFAULT_ADMIN_PASSCODE =
@@ -304,24 +305,18 @@ export const SanatanSetuLogo = ({ size = 44, className = '' }) => (
     width={size}
     height={size}
     aria-label="Sanatan Setu Logo"
-    className={`shrink-0 shadow-md rounded-xl ${className}`}
+    className={`shrink-0 ${className}`}
   >
-    <defs>
-      <linearGradient id="sanatanBg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#f59e0b" />
-        <stop offset="100%" stopColor="#ea580c" />
-      </linearGradient>
-    </defs>
-    <rect width="64" height="64" rx="14" fill="url(#sanatanBg)" />
-    <circle cx="32" cy="32" r="26" fill="none" stroke="#fde68a" strokeWidth="1" strokeDasharray="3 3" opacity="0.6" />
+    <rect width="64" height="64" rx="4" fill="#6B1D1D" />
+    <rect x="4" y="4" width="56" height="56" rx="2" fill="none" stroke="#B08946" strokeWidth="1.25" opacity="0.85" />
     <text
       x="32"
       y="43"
       textAnchor="middle"
-      fill="#ffffff"
-      fontSize="32"
-      fontWeight="bold"
-      fontFamily="serif"
+      fill="#FBF8F1"
+      fontSize="30"
+      fontWeight="600"
+      fontFamily="'Noto Serif Devanagari', Georgia, serif"
     >
       ॐ
     </text>
@@ -4226,138 +4221,112 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${
+      className={`min-h-screen font-sans-clean flex flex-col transition-colors duration-300 ${
         darkMode
-          ? 'bg-[#0F0A07] text-amber-50 selection:bg-orange-500 selection:text-white'
-          : 'bg-[#FFFBEB] text-[#2C1A12] selection:bg-amber-200 selection:text-amber-900'
+          ? 'bg-[#14100E] text-[#F5EFE4] selection:bg-[#6B1D1D] selection:text-[#FBF8F1]'
+          : 'bg-[#FBF8F1] text-[#1C1917] selection:bg-[#6B1D1D]/15 selection:text-[#6B1D1D]'
       }`}
     >
       <SacredAnimationsStyle />
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#2C1A12] text-amber-100 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-amber-500/40 text-sm">
-          <SacredLotusIcon className="w-4 h-4 text-amber-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 bg-[#1C1917] text-[#FBF8F1] px-5 py-3.5 rounded shadow-2xl flex items-center gap-3 border border-[#B08946]/50 text-xs sm:text-sm">
+          <SacredLotusIcon className="w-4 h-4 text-[#D4B475] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Live Infinite Sacred Vedic Mantra Marquee Ribbon */}
-      <div className="bg-gradient-to-r from-[#2A0E05] via-[#7C2D12] to-[#2A0E05] text-amber-200 border-b border-amber-400/25 py-1.5 overflow-hidden text-xs font-semibold select-none">
-        <div className="animate-sacred-marquee flex items-center gap-10 whitespace-nowrap px-4">
-          {[
-            '🕉️ ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि',
-            '🪔 हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे · हरे राम हरे राम राम राम हरे हरे',
-            '🔱 ॐ नमः शिवाय · महामृत्युंजय मंत्र: ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्',
-            '🚩 जय श्री राम · श्री हनुमान चालीसा · जय हनुमान ज्ञान गुन सागर',
-            '🌸 सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके शरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते',
-            '☸️ धर्मो रक्षति रक्षितः · सत्यमेव जयते · वसुधैव कुटुम्बकम्',
-            '🕉️ ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि',
-            '🪔 हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे · हरे राम हरे राम राम राम हरे हरे'
-          ].map((chant, i) => (
-            <span key={i} className="inline-flex items-center gap-2 tracking-wide text-amber-200/95">
-              <SacredLotusIcon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span>{chant}</span>
-            </span>
-          ))}
-        </div>
+      {/* Dignified Archival Top Invocation Strip */}
+      <div className="bg-[#4A1215] text-[#F3E5C8] border-b border-[#B08946]/40 py-2 px-4 text-center text-[11px] sm:text-xs tracking-[0.14em] uppercase font-medium">
+        <span className="font-devanagari tracking-normal text-[#E5C98B] mr-2">॥ हरिः ॐ तत् सत् ॥</span>
+        <span className="hidden sm:inline">Sanatan Setu Digital Heritage Archive · Authentic Scriptures in 27 Languages</span>
+        <span className="sm:hidden">Sanatan Setu Digital Heritage Archive</span>
       </div>
 
-      {/* Top Sticky Header / Navbar */}
+      {/* Minimal Museum-Grade Sticky Navigation */}
       <header
         role="banner"
         className={`sticky top-0 z-40 backdrop-blur-md border-b transition-colors duration-300 ${
           darkMode
-            ? 'bg-[#160E09]/95 border-amber-500/20 shadow-lg shadow-black/30'
-            : 'bg-[#FFFBEB]/95 border-amber-900/10 shadow-sm'
+            ? 'bg-[#14100E]/95 border-[#B08946]/25'
+            : 'bg-[#FBF8F1]/95 border-[#B08946]/30'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
           <div
-            className="flex items-center gap-3 cursor-pointer"
+            className="flex items-center gap-3.5 cursor-pointer group"
             onClick={() => {
               setActiveView('home');
               setSelectedCategory('All');
               setShowBookmarksOnly(false);
             }}
           >
-            <SanatanSetuLogo size={44} />
+            <SanatanSetuLogo size={42} />
             <div>
-              <div className="flex items-center gap-2">
-                <span className={`text-lg sm:text-2xl font-black tracking-tight ${darkMode ? 'text-amber-100' : 'text-[#2C1A12]'}`}>
+              <div className="flex items-baseline gap-2.5">
+                <span className={`font-editorial text-2xl sm:text-3xl font-semibold tracking-tight ${darkMode ? 'text-[#FBF8F1]' : 'text-[#1C1917]'}`}>
                   Sanatan Setu
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-orange-500/15 text-[#EA580C] dark:text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-orange-500/20 hidden sm:inline-block">
-                  Bridge to Divine
+                <span className="hidden md:inline text-[10px] uppercase tracking-[0.2em] text-[#B08946] font-semibold">
+                  Library &amp; Archive
                 </span>
               </div>
-              <p className={`text-xs font-medium hidden md:block ${darkMode ? 'text-amber-300/70' : 'text-[#78523A]'}`}>
-                Preserving &amp; Sharing Unabridged Eternal Vedic Wisdom
+              <p className={`text-[11px] hidden lg:block tracking-wide ${darkMode ? 'text-[#C2B5A3]' : 'text-[#5C4D42]'}`}>
+                Preserving &amp; Illuminating Eternal Vedic Heritage
               </p>
             </div>
           </div>
 
-          <nav aria-label="Main Navigation" className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap justify-end">
+          <nav aria-label="Main Navigation" className="flex items-center gap-1 sm:gap-2 flex-wrap justify-end">
             <button
               onClick={() => setActiveView('home')}
-              className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded text-xs sm:text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 ${
                 activeView === 'home'
-                  ? 'bg-[#EA580C] text-white shadow-md'
+                  ? 'bg-[#6B1D1D] text-[#FBF8F1]'
                   : darkMode
-                  ? 'text-amber-200/80 hover:bg-amber-500/15'
-                  : 'text-[#78523A] hover:bg-amber-100/70'
+                  ? 'text-[#E6DCCB] hover:text-[#D4B475]'
+                  : 'text-[#1C1917] hover:text-[#6B1D1D]'
               }`}
             >
               <BookOpen className="w-4 h-4" />
-              <span>Library</span>
+              <span>Archive</span>
             </button>
 
             <button
               onClick={() => setActiveView('jaap')}
-              className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 relative ${
+              className={`px-3.5 py-2 rounded text-xs sm:text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 ${
                 activeView === 'jaap'
-                  ? 'bg-[#EA580C] text-white shadow-md'
+                  ? 'bg-[#6B1D1D] text-[#FBF8F1]'
                   : darkMode
-                  ? 'text-amber-200/80 hover:bg-amber-500/15'
-                  : 'text-[#78523A] hover:bg-amber-100/70'
+                  ? 'text-[#E6DCCB] hover:text-[#D4B475]'
+                  : 'text-[#1C1917] hover:text-[#6B1D1D]'
               }`}
             >
-              <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
+              <Flame className="w-4 h-4 text-[#B08946]" />
               <span>108 Jaap</span>
             </button>
 
             <button
               onClick={() => setIsUploadOpen(true)}
-              className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 border ${
+              className={`px-3.5 py-2 rounded text-xs sm:text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 border ${
                 darkMode
-                  ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-500/30'
-                  : 'bg-amber-900/10 hover:bg-amber-900/20 text-[#2C1A12] border-amber-900/15'
+                  ? 'border-[#B08946]/40 text-[#E5C98B] hover:bg-[#B08946]/15'
+                  : 'border-[#6B1D1D]/25 text-[#6B1D1D] hover:bg-[#6B1D1D]/5'
               }`}
             >
-              <Upload className="w-4 h-4 text-[#EA580C]" />
-              <span className="hidden sm:inline">Upload Content</span>
+              <Upload className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Contribute</span>
             </button>
-
-
 
             <button
               onClick={() => setDarkMode((prev) => !prev)}
               aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className={`p-2.5 rounded-xl border transition-all flex items-center gap-1.5 text-xs font-bold ${
+              className={`p-2 rounded border transition-colors ${
                 darkMode
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-400/40 hover:bg-amber-500/30'
-                  : 'bg-amber-100 text-[#2C1A12] border-amber-900/15 hover:bg-amber-200'
+                  ? 'border-[#B08946]/35 text-[#D4B475] hover:bg-[#B08946]/15'
+                  : 'border-[#B08946]/35 text-[#5C4D42] hover:bg-[#F3ECE0]'
               }`}
             >
-              {darkMode ? (
-                <>
-                  <Sun className="w-4 h-4 text-amber-300" />
-                  <span className="hidden lg:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4 text-[#9A3412]" />
-                  <span className="hidden lg:inline">Dark</span>
-                </>
-              )}
+              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           </nav>
         </div>
@@ -4367,560 +4336,426 @@ export default function App() {
       <main role="main" className="flex-1">
         {activeView === 'home' && (
           <div>
-            {/* Hero Section */}
+            {/* 1. Cinematic Editorial Hero Section (Asymmetrical 12-Col Museum Layout) */}
             <section
-              className={`relative overflow-hidden py-12 sm:py-16 border-b transition-colors ${
-                darkMode
-                  ? 'bg-gradient-to-b from-[#23140B] via-[#140C08] to-[#0F0A07] border-amber-500/15'
-                  : 'bg-gradient-to-b from-amber-100/80 via-[#FFFBEB] to-[#FFFBEB] border-amber-900/10'
+              className={`relative border-b heritage-jaali-bg ${
+                darkMode ? 'border-[#B08946]/20 bg-[#14100E]' : 'border-[#B08946]/30 bg-[#FBF8F1]'
               }`}
             >
-              <div className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[540px] h-[540px] rounded-full border border-amber-500/15 animate-spin-slow opacity-50" />
-              <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-[420px] h-[420px] rounded-full border border-dashed border-orange-500/20 animate-spin-slow opacity-60" />
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 animate-fade-in-up">
-                <div
-                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold mb-5 border ${
-                    darkMode
-                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                      : 'bg-amber-200/60 text-[#9A3412] border-amber-300'
-                  }`}
-                >
-                  <SacredLotusIcon className="w-4 h-4" />
-                  <span>Unabridged Vedas · Upanishads · Gita · Puranas · Temples · Mantras</span>
-                </div>
-
-                {selectedItem ? (
-                  <div
-                    role="heading"
-                    aria-level="2"
-                    className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight max-w-4xl mx-auto leading-tight ${
-                      darkMode ? 'text-amber-50' : 'text-[#2C1A12]'
-                    }`}
-                  >
-                    Your Digital Bridge to{' '}
-                    <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-red-600 bg-clip-text text-transparent animate-shimmer-gold underline decoration-amber-400/70 decoration-wavy decoration-2">
-                      Sanatan Dharma
-                    </span>
-                  </div>
-                ) : (
-                  <h1
-                    className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight max-w-4xl mx-auto leading-tight ${
-                      darkMode ? 'text-amber-50' : 'text-[#2C1A12]'
-                    }`}
-                  >
-                    Your Digital Bridge to{' '}
-                    <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-red-600 bg-clip-text text-transparent animate-shimmer-gold underline decoration-amber-400/70 decoration-wavy decoration-2">
-                      Sanatan Dharma
-                    </span>
-                  </h1>
-                )}
-
-                {/* Interactive Temple Experience Bar */}
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleTriggerAarti}
-                    className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#EA580C] via-amber-600 to-red-600 hover:from-orange-600 hover:to-amber-500 text-white text-xs sm:text-sm font-extrabold shadow-lg flex items-center gap-2 transform hover:-translate-y-0.5 active:scale-95 transition-all animate-pulse-glow"
-                  >
-                    <Flame className="w-4 h-4 fill-amber-200 text-amber-200 animate-diya-flicker" />
-                    <span>🪔 Perform Digital Aarti</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleRingTempleBell}
-                    className={`px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold flex items-center gap-2 transform hover:-translate-y-0.5 active:scale-95 transition-all ${
-                      darkMode
-                        ? 'bg-[#22150D] border-amber-500/35 text-amber-200 hover:bg-amber-500/20'
-                        : 'bg-white border-amber-900/20 text-[#9A3412] hover:bg-amber-100/80 shadow-sm'
-                    }`}
-                  >
-                    <Volume2 className="w-4 h-4 text-[#EA580C]" />
-                    <span>🔔 Ring Temple Ghanta</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveView('jaap')}
-                    className={`px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold flex items-center gap-2 transform hover:-translate-y-0.5 transition-all ${
-                      darkMode
-                        ? 'bg-amber-500/15 border-amber-400/40 text-amber-300 hover:bg-amber-500/25'
-                        : 'bg-amber-100/90 border-amber-300 text-[#9A3412] hover:bg-amber-200/80'
-                    }`}
-                  >
-                    <SacredLotusIcon className="w-4 h-4 text-[#EA580C]" />
-                    <span>📿 Launch 108 Digital Mala</span>
-                  </button>
-                </div>
-
-                {isAartiActive && (
-                  <div className="my-5 flex justify-center">
-                    <div className="relative w-44 h-44 flex items-center justify-center rounded-full bg-gradient-to-br from-amber-500/20 via-orange-600/20 to-red-600/20 border-2 border-amber-400/50 shadow-2xl">
-                      <span className="text-4xl font-serif text-amber-400 font-bold">ॐ</span>
-                      <div className="animate-aarti-orbit absolute flex flex-col items-center">
-                        <span className="text-3xl animate-diya-flicker">🪔</span>
-                        <span className="text-[10px] font-bold text-amber-300 bg-black/70 px-1.5 rounded">आरती</span>
-                      </div>
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                  {/* Left 7 Cols: Editorial Headline + Prominent Google-Grade Search */}
+                  <div className="lg:col-span-7 space-y-6 text-left">
+                    <div className="inline-flex items-center gap-2.5 text-[11px] uppercase tracking-[0.22em] font-semibold text-[#B08946]">
+                      <SacredLotusIcon className="w-3.5 h-3.5 text-[#6B1D1D] dark:text-[#D4B475]" />
+                      <span>The Digital Vedic Heritage Archive</span>
                     </div>
-                  </div>
-                )}
 
-                <p className={`mt-4 text-sm sm:text-lg max-w-2xl mx-auto ${darkMode ? 'text-amber-200/80' : 'text-[#78523A]'}`}>
-                  Read complete, admin-verified Hindu scriptures in English, Hindi &amp; Sanskrit, explore ancient temple histories, and practice your daily 108-bead Naam Jaap.
-                </p>
-
-                {/* Google-Style Smart Omnibox Search Bar */}
-                <div className="mt-8 max-w-3xl mx-auto relative z-40 text-left">
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleExecuteGoogleSearch();
-                    }}
-                    className={`relative flex items-center rounded-full border-2 transition-all duration-200 ${
-                      isSearchFocused
-                        ? 'border-[#EA580C] ring-4 ring-[#EA580C]/25 shadow-2xl'
-                        : darkMode
-                        ? 'border-amber-500/35 shadow-xl hover:border-amber-400/60'
-                        : 'border-amber-900/20 shadow-xl hover:border-[#EA580C]/60'
-                    } ${darkMode ? 'bg-[#1C120C] text-amber-50' : 'bg-white text-[#2C1A12]'}`}
-                  >
-                    <Search className="w-5 h-5 ml-5 text-[#EA580C] shrink-0" />
-                    <input
-                      ref={searchInputRef}
-                      type="text"
-                      value={searchQuery}
-                      onFocus={() => setIsSearchFocused(true)}
-                      onBlur={() => setTimeout(() => setIsSearchFocused(false), 220)}
-                      onChange={(e) => {
-                        setSearchQuery(e.target.value);
-                        setSelectedCategory('All');
-                        setActiveSuggestionIdx(-1);
-                        setIsSearchFocused(true);
-                      }}
-                      onKeyDown={(e) => {
-                        const maxIdx = Math.min(7, googleSearchData.matchedItems.length) - 1;
-                        if (e.key === 'ArrowDown') {
-                          e.preventDefault();
-                          setActiveSuggestionIdx((prev) => (prev < maxIdx ? prev + 1 : 0));
-                        } else if (e.key === 'ArrowUp') {
-                          e.preventDefault();
-                          setActiveSuggestionIdx((prev) => (prev > 0 ? prev - 1 : maxIdx));
-                        } else if (e.key === 'Escape') {
-                          setIsSearchFocused(false);
-                        }
-                      }}
-                      placeholder="Search Vedas, Hanuman Chalisa, Jagannath Puri, Gita 2.47, Gayatri Mantra..."
-                      aria-label="Search sacred scriptures, temples, and mantras"
-                      className={`w-full pl-3.5 pr-36 py-4 rounded-full bg-transparent focus:outline-none text-sm sm:text-base font-medium ${
-                        darkMode ? 'placeholder:text-amber-300/45' : 'placeholder:text-[#78523A]/60'
-                      }`}
-                    />
-
-                    <div className="absolute right-2 flex items-center gap-1.5">
-                      {searchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => { setSearchQuery(''); setActiveSuggestionIdx(-1); }}
-                          className="px-2.5 py-1.5 rounded-lg bg-orange-500/15 text-xs font-bold text-[#EA580C] hover:bg-orange-500/25"
-                        >
-                          CLEAR
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleVoiceSearch}
-                        title="Voice Search"
-                        className={`p-2.5 rounded-full transition-all ${
-                          isVoiceListening ? 'bg-red-600 text-white animate-pulse' : 'hover:bg-amber-500/15 text-[#EA580C]'
+                    {selectedItem ? (
+                      <div
+                        role="heading"
+                        aria-level="2"
+                        className={`font-editorial text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight ${
+                          darkMode ? 'text-[#FBF8F1]' : 'text-[#1C1917]'
                         }`}
                       >
-                        🎤
-                      </button>
-                      <button
-                        type="submit"
-                        className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#EA580C] to-amber-600 hover:from-orange-600 hover:to-amber-500 text-white text-xs sm:text-sm font-extrabold shadow-md transition-all"
-                      >
-                        Search
-                      </button>
-                    </div>
-                  </form>
-
-                  {/* Google-Grade Floating Autocomplete Dropdown */}
-                  {isSearchFocused && (
-                    <div
-                      onMouseDown={(e) => e.preventDefault()}
-                      className={`absolute left-0 right-0 top-full mt-2 rounded-3xl border-2 border-[#EA580C]/50 shadow-[0_25px_70px_rgba(0,0,0,0.45)] overflow-hidden z-50 max-h-[74vh] overflow-y-auto animate-fade-in-up ${
-                        darkMode ? 'bg-[#1A100A] text-amber-50' : 'bg-white text-[#2C1A12]'
-                      }`}
-                    >
-                      <div className={`px-5 py-2.5 border-b flex items-center justify-between text-[11px] font-bold uppercase tracking-wider ${
-                        darkMode ? 'bg-[#24160E] border-amber-500/20 text-amber-300' : 'bg-amber-50 border-amber-900/10 text-[#9A3412]'
-                      }`}>
-                        <span>
-                          {searchQuery.trim()
-                            ? `🔍 ${googleSearchData.totalCount} Instant ${googleSearchData.totalCount === 1 ? 'Result' : 'Results'} · Typo & Hinglish Smart Search`
-                            : '🔥 Popular Sacred Searches & Instant Page Links'}
-                        </span>
-                        <button type="button" onClick={() => { dismissKeyboard(); setIsSearchFocused(false); }} className="text-xs font-extrabold text-[#EA580C] hover:underline">
-                          Close ✕
-                        </button>
+                        Timeless Scriptures of{' '}
+                        <span className="italic text-[#6B1D1D] dark:text-[#D4B475]">Sanatan Dharma</span>,
+                        Curated for the Modern Seeker
                       </div>
+                    ) : (
+                      <h1
+                        className={`font-editorial text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight ${
+                          darkMode ? 'text-[#FBF8F1]' : 'text-[#1C1917]'
+                        }`}
+                      >
+                        Timeless Scriptures of{' '}
+                        <span className="italic text-[#6B1D1D] dark:text-[#D4B475]">Sanatan Dharma</span>,
+                        Curated for the Modern Seeker
+                      </h1>
+                    )}
 
-                      <div className="p-3 space-y-2.5">
-                        {/* Did You Mean? Auto-Correction Banner */}
-                        {googleSearchData.didYouMean && (
-                          <div className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 ${darkMode ? 'bg-amber-500/10 text-amber-200' : 'bg-amber-50 text-[#78523A]'}`}>
-                            <span>Did you mean:</span>
-                            <button
-                              type="button"
-                              onClick={() => { setSearchQuery(googleSearchData.didYouMean); handleExecuteGoogleSearch(googleSearchData.didYouMean); }}
-                              className="font-extrabold italic text-[#EA580C] hover:underline"
-                            >
-                              {googleSearchData.didYouMean}
-                            </button>
-                          </div>
-                        )}
+                    <p className={`text-sm sm:text-base max-w-xl leading-relaxed ${darkMode ? 'text-[#C9BCAE]' : 'text-[#5C4D42]'}`}>
+                      Explore verified Sanskrit, Hindi, Odia, and English editions of the Vedas, Upanishads, Bhagavad Gita, Epics, Mantras, and Temple Chronicles—paired with our interactive 108-bead Naam Jaap sanctuary.
+                    </p>
 
-                        {/* Instant Tool Knowledge Card for 108 Naam Jaap / Mantras */}
-                        {googleSearchData.isJaapMatch && (
-                          <div
-                            onClick={() => {
+                    {/* Prominent Google-Grade Scripture Search Bar */}
+                    <div className="pt-2 relative z-40">
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleExecuteGoogleSearch();
+                        }}
+                        className={`relative flex items-center rounded border transition-all duration-200 ${
+                          isSearchFocused
+                            ? 'border-[#6B1D1D] ring-2 ring-[#6B1D1D]/20 shadow-lg'
+                            : darkMode
+                            ? 'border-[#B08946]/35 bg-[#1D1613]'
+                            : 'border-[#B08946]/45 bg-white shadow-sm hover:border-[#6B1D1D]/60'
+                        } ${darkMode ? 'bg-[#1D1613] text-[#FBF8F1]' : 'bg-white text-[#1C1917]'}`}
+                      >
+                        <Search className="w-4 h-4 ml-4 text-[#6B1D1D] dark:text-[#D4B475] shrink-0" />
+                        <input
+                          ref={searchInputRef}
+                          type="text"
+                          value={searchQuery}
+                          onFocus={() => setIsSearchFocused(true)}
+                          onBlur={() => setTimeout(() => setIsSearchFocused(false), 220)}
+                          onChange={(e) => {
+                            setSearchQuery(e.target.value);
+                            setSelectedCategory('All');
+                            setActiveSuggestionIdx(-1);
+                            setIsSearchFocused(true);
+                          }}
+                          onKeyDown={(e) => {
+                            const maxIdx = Math.min(7, googleSearchData.matchedItems.length) - 1;
+                            if (e.key === 'ArrowDown') {
+                              e.preventDefault();
+                              setActiveSuggestionIdx((prev) => (prev < maxIdx ? prev + 1 : 0));
+                            } else if (e.key === 'ArrowUp') {
+                              e.preventDefault();
+                              setActiveSuggestionIdx((prev) => (prev > 0 ? prev - 1 : maxIdx));
+                            } else if (e.key === 'Escape') {
                               dismissKeyboard();
                               setIsSearchFocused(false);
-                              if (googleSearchData.matchedMantra) {
-                                setIsCustomMantra(false);
-                                setSelectedMantraId(googleSearchData.matchedMantra.id);
-                              }
-                              setActiveView('jaap');
-                            }}
-                            className="p-3.5 rounded-2xl cursor-pointer bg-gradient-to-r from-[#EA580C] to-amber-600 text-white flex items-center justify-between gap-3 shadow-md hover:brightness-105 transition-all"
+                            }
+                          }}
+                          placeholder="Search scriptures, mantras, temples, or press '/' ..."
+                          aria-label="Search sacred scriptures, temples, and mantras"
+                          className={`w-full pl-3 pr-32 py-3.5 bg-transparent focus:outline-none text-sm font-normal ${
+                            darkMode ? 'placeholder:text-[#9C8D7E]' : 'placeholder:text-[#786A5E]'
+                          }`}
+                        />
+
+                        <div className="absolute right-1.5 flex items-center gap-1">
+                          {searchQuery && (
+                            <button
+                              type="button"
+                              onClick={() => { setSearchQuery(''); setActiveSuggestionIdx(-1); }}
+                              className="px-2 py-1 text-[11px] font-semibold text-[#6B1D1D] dark:text-[#D4B475] hover:underline"
+                            >
+                              Clear
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={handleVoiceSearch}
+                            title="Voice Search"
+                            className={`p-2 rounded transition-colors ${
+                              isVoiceListening ? 'bg-[#6B1D1D] text-white animate-pulse' : 'text-[#5C4D42] dark:text-[#C9BCAE] hover:text-[#6B1D1D]'
+                            }`}
                           >
-                            <div className="min-w-0">
-                              <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">⚡ Instant Tool · 108-Bead Digital Mala</div>
-                              <div className="font-black text-sm sm:text-base truncate">
-                                {googleSearchData.matchedMantra ? `${googleSearchData.matchedMantra.name} Counter` : '108-Bead Naam Jaap Counter'}
-                              </div>
-                              <div className="text-xs text-amber-100/90 truncate">
-                                {googleSearchData.matchedMantra?.sanskrit || 'Chant with 528Hz chime & Sankalpa streak'}
-                              </div>
-                            </div>
-                            <span className="px-3.5 py-2 rounded-xl bg-white text-[#EA580C] text-xs font-black shrink-0 shadow">Launch →</span>
-                          </div>
-                        )}
+                            🎤
+                          </button>
+                          <button
+                            type="submit"
+                            className="px-4 py-2 rounded bg-[#6B1D1D] hover:bg-[#4A1215] text-[#FBF8F1] text-xs font-semibold tracking-wide transition-colors"
+                          >
+                            Search
+                          </button>
+                        </div>
+                      </form>
 
-                        {/* Matched Category Chips */}
-                        {googleSearchData.matchedCategories.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 px-1">
-                            {googleSearchData.matchedCategories.slice(0, 4).map((cat) => (
-                              <button
-                                key={cat.id}
-                                type="button"
-                                onClick={() => { dismissKeyboard(); setIsSearchFocused(false); handleSelectCategory(cat.id, false); }}
-                                className={`px-3 py-1 rounded-full text-xs font-bold border transition-all hover:bg-[#EA580C] hover:text-white ${
-                                  darkMode ? 'bg-[#251810] border-amber-500/30 text-amber-200' : 'bg-amber-50 border-amber-900/15 text-[#9A3412]'
-                                }`}
+                      {/* Google-Grade Floating Autocomplete Dropdown */}
+                      {isSearchFocused && (
+                        <div
+                          onMouseDown={(e) => e.preventDefault()}
+                          className={`absolute left-0 right-0 top-full mt-2 rounded border shadow-2xl overflow-hidden z-50 max-h-[70vh] overflow-y-auto ${
+                            darkMode ? 'bg-[#1B1512] border-[#B08946]/40 text-[#FBF8F1]' : 'bg-[#FBF8F1] border-[#B08946]/50 text-[#1C1917]'
+                          }`}
+                        >
+                          <div className={`px-4 py-2.5 border-b flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] ${
+                            darkMode ? 'bg-[#241B17] border-[#B08946]/25 text-[#D4B475]' : 'bg-[#F3ECE0] border-[#B08946]/25 text-[#6B1D1D]'
+                          }`}>
+                            <span>
+                              {searchQuery.trim()
+                                ? `${googleSearchData.totalCount} Archive ${googleSearchData.totalCount === 1 ? 'Match' : 'Matches'}`
+                                : 'Curated Searches & Instant Entries'}
+                            </span>
+                            <button type="button" onClick={() => { dismissKeyboard(); setIsSearchFocused(false); }} className="hover:underline">
+                              Close ✕
+                            </button>
+                          </div>
+
+                          <div className="p-3 space-y-2.5">
+                            {googleSearchData.didYouMean && (
+                              <div className={`px-3 py-2 rounded text-xs flex items-center gap-2 ${darkMode ? 'bg-[#241B17] text-[#E6DCCB]' : 'bg-[#F3ECE0] text-[#5C4D42]'}`}>
+                                <span>Did you mean:</span>
+                                <button
+                                  type="button"
+                                  onClick={() => { setSearchQuery(googleSearchData.didYouMean); handleExecuteGoogleSearch(googleSearchData.didYouMean); }}
+                                  className="font-semibold italic text-[#6B1D1D] dark:text-[#D4B475] hover:underline"
+                                >
+                                  {googleSearchData.didYouMean}
+                                </button>
+                              </div>
+                            )}
+
+                            {googleSearchData.isJaapMatch && (
+                              <div
+                                onClick={() => {
+                                  dismissKeyboard();
+                                  setIsSearchFocused(false);
+                                  if (googleSearchData.matchedMantra) {
+                                    setIsCustomMantra(false);
+                                    setSelectedMantraId(googleSearchData.matchedMantra.id);
+                                  }
+                                  setActiveView('jaap');
+                                }}
+                                className="p-3.5 rounded cursor-pointer bg-[#4A1215] text-[#FBF8F1] border border-[#B08946]/40 flex items-center justify-between gap-3 hover:bg-[#6B1D1D] transition-colors"
                               >
-                                📂 {cat.name} ({cat.sanskrit})
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                                <div className="min-w-0">
+                                  <div className="text-[10px] uppercase tracking-[0.16em] text-[#E5C98B] font-semibold">Interactive Sanctuary · 108 Digital Mala</div>
+                                  <div className="font-editorial text-lg font-semibold truncate">
+                                    {googleSearchData.matchedMantra ? `${googleSearchData.matchedMantra.name} Counter` : '108-Bead Naam Jaap Counter'}
+                                  </div>
+                                </div>
+                                <span className="px-3 py-1.5 rounded bg-[#B08946] text-[#1C1917] text-xs font-bold shrink-0">Open →</span>
+                              </div>
+                            )}
 
-                        {/* Recent Searches with individual × remove & Clear All */}
-                        {!searchQuery.trim() && recentSearches.length > 0 && (
-                          <div className="px-2 pb-2.5 border-b border-amber-500/15">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-[11px] font-bold text-[#EA580C]">Recent &amp; Trending Searches:</span>
-                              <button type="button" onClick={clearAllRecentSearches} className="text-[11px] font-semibold opacity-70 hover:opacity-100 hover:text-[#EA580C]">
-                                Clear all
-                              </button>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              {recentSearches.map((term) => (
+                            {googleSearchData.matchedCategories.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 px-1">
+                                {googleSearchData.matchedCategories.slice(0, 4).map((cat) => (
+                                  <button
+                                    key={cat.id}
+                                    type="button"
+                                    onClick={() => { dismissKeyboard(); setIsSearchFocused(false); handleSelectCategory(cat.id, false); }}
+                                    className={`px-3 py-1 rounded text-xs font-medium border transition-colors hover:bg-[#6B1D1D] hover:text-[#FBF8F1] ${
+                                      darkMode ? 'bg-[#241B17] border-[#B08946]/30 text-[#E6DCCB]' : 'bg-white border-[#B08946]/35 text-[#6B1D1D]'
+                                    }`}
+                                  >
+                                    {cat.name} ({cat.sanskrit})
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            {!searchQuery.trim() && recentSearches.length > 0 && (
+                              <div className="px-1 pb-2 border-b border-[#B08946]/20">
+                                <div className="flex items-center justify-between mb-2">
+                                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B08946]">Recent Searches</span>
+                                  <button type="button" onClick={clearAllRecentSearches} className="text-[11px] opacity-70 hover:opacity-100 hover:text-[#6B1D1D]">
+                                    Clear all
+                                  </button>
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {recentSearches.map((term) => (
+                                    <div
+                                      key={term}
+                                      className={`inline-flex items-center rounded text-xs border ${
+                                        darkMode ? 'bg-[#241B17] border-[#B08946]/25 text-[#E6DCCB]' : 'bg-white border-[#B08946]/30 text-[#1C1917]'
+                                      }`}
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() => { setSearchQuery(term); handleExecuteGoogleSearch(term); }}
+                                        className="pl-2.5 pr-1 py-1 hover:text-[#6B1D1D] dark:hover:text-[#D4B475] max-w-[200px] truncate"
+                                      >
+                                        {term}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        aria-label={`Remove ${term}`}
+                                        onClick={(e) => removeRecentSearch(term, e)}
+                                        className="pr-2 pl-1 py-1 opacity-50 hover:opacity-100 hover:text-[#6B1D1D]"
+                                      >
+                                        ×
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {googleSearchData.detailedMatches.length > 0 ? (
+                              googleSearchData.detailedMatches.slice(0, 6).map(({ item: it, snippet }, idx) => (
                                 <div
-                                  key={term}
-                                  className={`inline-flex items-center rounded-full text-xs font-bold border transition-all ${
-                                    darkMode ? 'bg-[#251810] border-amber-500/25 text-amber-200' : 'bg-amber-50/90 border-amber-900/15 text-[#2C1A12]'
+                                  key={it.id}
+                                  onClick={() => { saveRecentSearch(it.title); handleOpenItem(it); }}
+                                  className={`p-2.5 rounded cursor-pointer flex items-center justify-between gap-3 transition-colors ${
+                                    idx === activeSuggestionIdx
+                                      ? 'bg-[#6B1D1D]/15 border border-[#6B1D1D]/40'
+                                      : darkMode
+                                      ? 'hover:bg-[#241B17]'
+                                      : 'hover:bg-[#F3ECE0]/80'
                                   }`}
                                 >
-                                  <button
-                                    type="button"
-                                    onClick={() => { setSearchQuery(term); handleExecuteGoogleSearch(term); }}
-                                    className="pl-3 pr-1.5 py-1.5 flex items-center gap-1.5 hover:text-[#EA580C]"
-                                  >
-                                    <Search className="w-3 h-3 opacity-70" />
-                                    <span className="max-w-[220px] truncate">{term}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    aria-label={`Remove ${term}`}
-                                    onClick={(e) => removeRecentSearch(term, e)}
-                                    className="pr-2.5 pl-1 py-1.5 opacity-55 hover:opacity-100 hover:text-red-500"
-                                  >
-                                    ×
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Ranked Results with Highlighted Title + Context Snippet */}
-                        {googleSearchData.detailedMatches.length > 0 ? (
-                          googleSearchData.detailedMatches.slice(0, 7).map(({ item: it, snippet }, idx) => (
-                            <div
-                              key={it.id}
-                              onClick={() => { saveRecentSearch(it.title); handleOpenItem(it); }}
-                              className={`p-3 rounded-2xl cursor-pointer flex items-center justify-between gap-3 transition-all ${
-                                idx === activeSuggestionIdx ? 'bg-[#EA580C]/20 border border-[#EA580C]' : darkMode ? 'hover:bg-amber-500/10' : 'hover:bg-amber-50'
-                              }`}
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <img
-                                  src={cleanExternalUrl(it.imageUrl) || fallbackArtworkForItem(it)}
-                                  alt={it.title}
-                                  onError={(e) => { e.target.onerror = null; e.target.src = fallbackArtworkForItem(it); }}
-                                  className="w-12 h-12 rounded-xl object-cover shrink-0 border border-amber-500/30 bg-[#1C0F0A]"
-                                />
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[#EA580C]/15 text-[#EA580C] shrink-0">
-                                      {it.category}
-                                    </span>
-                                    <div className="font-bold text-sm truncate">
-                                      <HighlightSearchText text={it.title} query={searchQuery} />
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <img
+                                      src={cleanExternalUrl(it.imageUrl) || fallbackArtworkForItem(it)}
+                                      alt={it.title}
+                                      onError={(e) => { e.target.onerror = null; e.target.src = fallbackArtworkForItem(it); }}
+                                      className="w-11 h-11 rounded object-cover shrink-0 border border-[#B08946]/30 bg-[#1C0F0A]"
+                                    />
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#B08946] shrink-0">
+                                          {it.category}
+                                        </span>
+                                        <div className="font-semibold text-sm truncate">
+                                          <HighlightSearchText text={it.title} query={searchQuery} />
+                                        </div>
+                                      </div>
+                                      <p className={`text-xs line-clamp-1 mt-0.5 ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
+                                        <HighlightSearchText text={snippet || it.description} query={searchQuery} />
+                                      </p>
                                     </div>
                                   </div>
-                                  <p className={`text-xs line-clamp-1 mt-0.5 ${darkMode ? 'text-amber-200/70' : 'text-[#78523A]'}`}>
-                                    <HighlightSearchText text={snippet || it.description} query={searchQuery} />
-                                  </p>
+                                  <ChevronRight className="w-4 h-4 text-[#B08946] shrink-0" />
                                 </div>
+                              ))
+                            ) : (
+                              <div className="p-4 text-center text-xs text-[#5C4D42] dark:text-[#C2B5A3]">
+                                No exact match for &ldquo;{searchQuery}&rdquo;. Try searching by scripture, deity, mantra, or temple.
                               </div>
-                              <span className="px-3 py-1.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold shrink-0">Open ↗</span>
-                            </div>
-                          ))
-                        ) : (
-                          <div className="p-5 text-center space-y-2">
-                            <p className="text-sm font-bold">No exact match for &ldquo;{searchQuery}&rdquo;</p>
-                            <p className="text-xs opacity-75">Try searching by deity, mantra, temple, or category (e.g., Hanuman Chalisa, Shiva, Gita, Jagannath Puri).</p>
+                            )}
                           </div>
-                        )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Subtle Editorial Action Links & Archive Stats */}
+                    <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium">
+                      <button
+                        type="button"
+                        onClick={() => setActiveView('jaap')}
+                        className="text-[#6B1D1D] dark:text-[#D4B475] font-semibold hover:underline flex items-center gap-1.5"
+                      >
+                        <Flame className="w-3.5 h-3.5" /> Open 108-Bead Naam Jaap Counter →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleRingTempleBell}
+                        className={`${darkMode ? 'text-[#C9BCAE] hover:text-[#D4B475]' : 'text-[#5C4D42] hover:text-[#6B1D1D]'} flex items-center gap-1.5`}
+                      >
+                        <Volume2 className="w-3.5 h-3.5" /> Ring Temple Ghanta
+                      </button>
+                      <span className={`${darkMode ? 'text-[#9C8D7E]' : 'text-[#786A5E]'}`}>
+                        {approvedItems.length} Verified Texts · 12 Traditions · 27 Languages
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right 5 Cols: Museum Heritage Plate Photography */}
+                  <div className="lg:col-span-5">
+                    <figure className={`heritage-plate p-3 ${darkMode ? 'bg-[#1B1512]' : 'bg-[#F3ECE0]'}`}>
+                      <div className="aspect-[4/3] overflow-hidden bg-[#1C0F0A]">
+                        <img
+                          src={COPYRIGHT_FREE_CATEGORY_PHOTOS['Vedas']}
+                          alt="Ancient Rigveda Sanskrit Devanagari Manuscript Folio"
+                          className="w-full h-full object-cover object-center"
+                        />
                       </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Quick Stats Banner */}
-                <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
-                  <div className={`p-4 rounded-2xl border backdrop-blur ${darkMode ? 'bg-[#1A110B]/90 border-amber-500/20' : 'bg-white/85 border-amber-900/10'}`}>
-                    <div className="text-xl sm:text-2xl font-black text-[#EA580C]">12</div>
-                    <div className={`text-xs font-semibold ${darkMode ? 'text-amber-200/75' : 'text-[#78523A]'}`}>Sacred Categories</div>
+                      <figcaption className={`pt-3 px-1 flex items-center justify-between text-[11px] ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
+                        <span className="font-editorial italic text-sm">Rigveda Samhita · Devanagari Manuscript</span>
+                        <span className="uppercase tracking-[0.14em] text-[#B08946]">Plate I</span>
+                      </figcaption>
+                    </figure>
                   </div>
-                  <div className={`p-4 rounded-2xl border backdrop-blur ${darkMode ? 'bg-[#1A110B]/90 border-amber-500/20' : 'bg-white/85 border-amber-900/10'}`}>
-                    <div className="text-xl sm:text-2xl font-black text-[#EA580C]">{approvedItems.length}</div>
-                    <div className={`text-xs font-semibold ${darkMode ? 'text-amber-200/75' : 'text-[#78523A]'}`}>Verified Scriptures</div>
-                  </div>
-                  <div className={`p-4 rounded-2xl border backdrop-blur ${darkMode ? 'bg-[#1A110B]/90 border-amber-500/20' : 'bg-white/85 border-amber-900/10'}`}>
-                    <div className="text-xl sm:text-2xl font-black text-[#EA580C]">27 Languages</div>
-                    <div className={`text-xs font-semibold ${darkMode ? 'text-amber-200/75' : 'text-[#78523A]'}`}>Indian &amp; World Scripts</div>
-                  </div>
-                  <div className={`p-4 rounded-2xl border backdrop-blur ${darkMode ? 'bg-[#1A110B]/90 border-amber-500/20' : 'bg-white/85 border-amber-900/10'}`}>
-                    <div className="text-xl sm:text-2xl font-black text-[#EA580C]">100%</div>
-                    <div className={`text-xs font-semibold ${darkMode ? 'text-amber-200/75' : 'text-[#78523A]'}`}>Admin-Verified Global</div>
-                  </div>
-                </div>
-
-                {/* Daily Vedic Shloka of the Day Carousel */}
-                <div
-                  className={`mt-8 max-w-4xl mx-auto rounded-3xl p-5 sm:p-6 border text-left relative overflow-hidden shadow-xl transition-all ${
-                    darkMode
-                      ? 'bg-gradient-to-r from-[#1F130C] via-[#28180E] to-[#1F130C] border-amber-500/30'
-                      : 'bg-gradient-to-r from-amber-50 via-white to-orange-50/80 border-amber-300/80'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-full bg-[#EA580C] text-white text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1">
-                        <SacredLotusIcon className="w-3 h-3" /> Shloka of the Day · आज का श्लोक
-                      </span>
-                      <span className={`text-xs font-bold ${darkMode ? 'text-amber-300' : 'text-[#9A3412]'}`}>
-                        {DAILY_SACRED_SHLOKAS[activeShlokaIndex].source}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleSpeech(`${DAILY_SACRED_SHLOKAS[activeShlokaIndex].sanskrit}. ${DAILY_SACRED_SHLOKAS[activeShlokaIndex].hindi}`, 'Hindi')}
-                        className="px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-[#EA580C] text-[#EA580C] hover:text-white text-xs font-bold flex items-center gap-1 transition-all"
-                      >
-                        <Volume2 className="w-3.5 h-3.5" /> Chant Audio
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveShlokaIndex((prev) => (prev + 1) % DAILY_SACRED_SHLOKAS.length)}
-                        className="px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 text-xs font-bold transition-all"
-                      >
-                        Next Shloka →
-                      </button>
-                    </div>
-                  </div>
-                  <p className={`font-serif text-base sm:text-xl font-bold leading-relaxed ${darkMode ? 'text-amber-200' : 'text-[#7C2D12]'}`}>
-                    {DAILY_SACRED_SHLOKAS[activeShlokaIndex].sanskrit}
-                  </p>
-                  <p className={`text-xs sm:text-sm mt-2 leading-relaxed ${darkMode ? 'text-amber-100/90' : 'text-[#2C1A12]'}`}>
-                    <strong>हिन्दी:</strong> {DAILY_SACRED_SHLOKAS[activeShlokaIndex].hindi}
-                  </p>
-                  <p className={`text-xs mt-1 italic ${darkMode ? 'text-amber-300/75' : 'text-[#78523A]'}`}>
-                    <strong>Meaning:</strong> {DAILY_SACRED_SHLOKAS[activeShlokaIndex].english}
-                  </p>
                 </div>
               </div>
             </section>
 
-            {/* Instant 108 Naam Jaap Counter Spotlight Banner */}
-            <section aria-labelledby="naam-jaap-spotlight-heading" className="pt-10 pb-2 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-gradient-to-r from-[#451A03] via-[#9A3412] to-[#EA580C] rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-amber-400/30 flex flex-col lg:flex-row items-center justify-between gap-6">
-                <div className="space-y-2 text-center lg:text-left max-w-2xl">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
-                    <Flame className="w-4 h-4 fill-amber-400 text-amber-400" /> #1 Online 108-Bead Digital Mala &amp; Naam Jaap Counter
-                  </div>
-                  <h2 id="naam-jaap-spotlight-heading" className="text-2xl sm:text-3xl font-black leading-tight">
-                    108-Bead Naam Jaap Counter (नाम जाप काउंटर · Digital Mala)
-                  </h2>
-                  <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
-                    Chant <strong>Radha Naam</strong>, <strong>Shri Ram Jai Ram</strong>, <strong>Hare Krishna Maha Mantra</strong>, <strong>Om Namah Shivaya</strong>, or <strong>Gayatri Mantra</strong> with live 108-bead mala tracking, 528Hz sacred chime, and Dhyana meditation timer.
-                  </p>
+            {/* 2. Daily Wisdom & Spiritual Teachings (Editorial Pull-Quote Band) */}
+            <section className={`py-14 border-b ${darkMode ? 'bg-[#191310] border-[#B08946]/20' : 'bg-[#F3ECE0]/70 border-[#B08946]/25'}`}>
+              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+                <div className="flex items-center justify-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#B08946] font-semibold">
+                  <span className="w-8 h-px bg-[#B08946]/60" />
+                  <span>Daily Wisdom · आज का श्लोक</span>
+                  <span className="w-8 h-px bg-[#B08946]/60" />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
-                  <button
-                    onClick={handleIncrementJaap}
-                    className="px-5 py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-200 text-[#2C1A12] font-black text-xs sm:text-sm shadow-lg active:scale-95 transition-all flex items-center gap-2"
-                  >
-                    <Flame className="w-5 h-5 text-[#EA580C] fill-[#EA580C]" />
-                    <span>Quick Chant +1 (Bead {currentCount % 108 === 0 && currentCount > 0 ? 108 : currentCount % 108}/108)</span>
-                  </button>
-                  <button
-                    onClick={handleResetJaap}
-                    className="px-4 py-3.5 rounded-2xl bg-red-600/90 hover:bg-red-700 text-white font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center gap-1.5"
-                  >
-                    <XCircle className="w-4 h-4" />
-                    <span>Cancel / New Jaap</span>
-                  </button>
-                  <a
-                    href="#jaap"
-                    onClick={(e) => { e.preventDefault(); setActiveView('jaap'); }}
-                    className="px-4 py-3.5 rounded-2xl bg-black/35 hover:bg-black/50 text-white border border-amber-300/40 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5"
-                  >
-                    <span>Full Jaap Counter</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-            </section>
+                <blockquote className={`font-devanagari text-xl sm:text-2xl md:text-3xl font-semibold leading-relaxed ${darkMode ? 'text-[#F5EFE4]' : 'text-[#4A1215]'}`}>
+                  &ldquo;{DAILY_SACRED_SHLOKAS[activeShlokaIndex].sanskrit}&rdquo;
+                </blockquote>
 
-            {/* Browse by Category Section — Original Full 12 Big Visual Cards */}
-            <section id="categories" aria-labelledby="browse-categories-heading" className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
-                    Sacred Prasthanas &amp; Traditions (Click Any Category to Open Its Scriptures)
+                <p className={`font-editorial italic text-base sm:text-xl max-w-3xl mx-auto leading-relaxed ${darkMode ? 'text-[#D8CCBC]' : 'text-[#1C1917]'}`}>
+                  {DAILY_SACRED_SHLOKAS[activeShlokaIndex].english}
+                </p>
+
+                <p className={`text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
+                  {DAILY_SACRED_SHLOKAS[activeShlokaIndex].hindi}
+                </p>
+
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs">
+                  <span className="uppercase tracking-[0.14em] font-semibold text-[#B08946]">
+                    — {DAILY_SACRED_SHLOKAS[activeShlokaIndex].source}
                   </span>
-                  <h2 id="browse-categories-heading" className="text-2xl sm:text-3xl font-extrabold mt-1">
-                    Browse by Category
-                  </h2>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="opacity-30">|</span>
                   <button
-                    onClick={() => setImageFitMode((prev) => (prev === 'contain-blur' ? 'cover-top' : 'contain-blur'))}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
-                      darkMode ? 'bg-[#1F140E] border-amber-500/30 text-amber-200' : 'bg-white border-amber-900/15 text-[#2C1A12]'
-                    }`}
+                    type="button"
+                    onClick={() => handleToggleSpeech(`${DAILY_SACRED_SHLOKAS[activeShlokaIndex].sanskrit}. ${DAILY_SACRED_SHLOKAS[activeShlokaIndex].hindi}`, 'Hindi')}
+                    className="font-semibold text-[#6B1D1D] dark:text-[#D4B475] hover:underline flex items-center gap-1"
                   >
-                    🖼️ Frame Fit: {imageFitMode === 'contain-blur' ? 'Full Uncropped (Accurate)' : 'Edge-to-Edge Fill'}
+                    <Volume2 className="w-3.5 h-3.5" /> Listen Chant
                   </button>
-                  {selectedCategory !== 'All' && (
-                    <button
-                      onClick={() => setSelectedCategory('All')}
-                      className="px-4 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-bold shadow hover:bg-orange-700 transition-all"
-                    >
-                      Show All Categories ({approvedItems.length})
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveShlokaIndex((prev) => (prev + 1) % DAILY_SACRED_SHLOKAS.length)}
+                    className="font-semibold text-[#6B1D1D] dark:text-[#D4B475] hover:underline"
+                  >
+                    Next Verse →
+                  </button>
                 </div>
               </div>
+            </section>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                {CATEGORIES.map((cat) => {
+            {/* 3. Featured Scripture Collections (Asymmetrical Museum Grid: Vedas, Upanishads, Gita, Ramayana, Mahabharata, Puranas) */}
+            <section id="categories" aria-labelledby="browse-categories-heading" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 border-b border-[#B08946]/30 pb-5">
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-[#B08946] font-semibold">
+                    Foundational Prasthanas
+                  </span>
+                  <h2 id="browse-categories-heading" className="font-editorial text-3xl sm:text-4xl font-semibold mt-1">
+                    Core Scripture Collections
+                  </h2>
+                </div>
+                <p className={`text-xs sm:text-sm max-w-md ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
+                  Select any canonical tradition below to filter the archive or open its primary text immediately.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                {CATEGORIES.filter((c) => ['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas'].includes(c.id)).map((cat, idx) => {
                   const catItems = approvedItems.filter((i) => i.category === cat.id);
-                  const count = catItems.length;
-                  const isSelected = selectedCategory === cat.id;
+                  const isLead = idx === 0;
+                  const colClass = isLead ? 'md:col-span-6' : idx < 3 ? 'md:col-span-3' : 'md:col-span-4';
                   return (
                     <div
                       key={cat.id}
                       role="button"
                       tabIndex={0}
                       onClick={() => handleSelectCategory(cat.id, false)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleSelectCategory(cat.id, false);
-                        }
-                      }}
-                      className={`group cursor-pointer relative h-56 rounded-2xl overflow-hidden text-left p-5 flex flex-col justify-between transition-all duration-300 border-2 hover:-translate-y-1.5 ${
-                        isSelected
-                          ? 'border-[#EA580C] ring-4 ring-[#EA580C]/40 shadow-2xl scale-[1.02]'
-                          : 'border-amber-500/25 hover:border-amber-400 shadow-md hover:shadow-2xl'
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectCategory(cat.id, false); } }}
+                      className={`${colClass} group cursor-pointer border transition-colors flex flex-col justify-between overflow-hidden ${
+                        darkMode
+                          ? 'bg-[#1A1411] border-[#B08946]/25 hover:border-[#D4B475]'
+                          : 'bg-white border-[#B08946]/30 hover:border-[#6B1D1D]'
                       }`}
                     >
-                      <SacredImageFrame
-                        src={categoryCustomImages[cat.id] || cat.bgImage}
-                        fallbackSrc={cat.fallbackBgImage || cat.bgImage}
-                        alt={`${cat.name} (${cat.sanskrit}) category background`}
-                        mode={imageFitMode}
-                        className="absolute inset-0 w-full h-full"
-                        imgClassName="group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/95 via-black/55 to-black/25 group-hover:via-black/45 transition-all pointer-events-none" />
-
-                      <div className="relative z-10 flex justify-between items-center w-full">
-                        <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-[#1C0D06] font-black text-xs tracking-wider shadow">
-                          {cat.code}
-                        </span>
-                        <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                          <label
-                            title="Upload custom background photo"
-                            className="px-2 py-1 rounded-lg bg-black/70 hover:bg-[#EA580C] text-amber-200 hover:text-white border border-amber-400/30 text-[10px] font-bold cursor-pointer transition-all"
-                          >
-                            📷 Photo
-                            <input type="file" accept="image/*" onChange={(e) => handleCategoryImageUpload(cat.id, e)} className="hidden" />
-                          </label>
-                          <span className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm text-amber-200 border border-amber-400/30 text-xs font-semibold">
-                            {count} {count === 1 ? 'Item' : 'Items'}
+                      <div className={`${isLead ? 'h-56' : 'h-44'} overflow-hidden relative bg-[#1C0F0A]`}>
+                        <img
+                          src={categoryCustomImages[cat.id] || cat.bgImage}
+                          alt={`${cat.name} (${cat.sanskrit})`}
+                          loading="lazy"
+                          className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                        <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                          <div>
+                            <span className="font-devanagari text-xs text-[#E5C98B] block">{cat.sanskrit}</span>
+                            <h3 className="font-editorial text-2xl font-semibold leading-tight">{cat.name}</h3>
+                          </div>
+                          <span className="text-[11px] uppercase tracking-wider text-[#E5C98B]">
+                            {catItems.length} {catItems.length === 1 ? 'Entry' : 'Entries'}
                           </span>
                         </div>
                       </div>
-
-                      <div className="relative z-10">
-                        <div className="flex items-baseline gap-2">
-                          <h3 className="text-lg font-extrabold text-white group-hover:text-amber-300 transition-colors">{cat.name}</h3>
-                          <span className="text-sm font-serif text-amber-300 font-semibold">{cat.sanskrit}</span>
-                        </div>
-                        <p className="text-xs text-amber-100/90 mt-1 line-clamp-2 leading-relaxed">{cat.description}</p>
-                        <div className="mt-3 pt-2 border-t border-white/15 flex items-center justify-between text-[11px] font-bold">
-                          <span className="text-amber-300 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-                            View {count} {count === 1 ? 'Scripture' : 'Scriptures'} <ChevronRight className="w-3.5 h-3.5" />
-                          </span>
-                          {catItems.length > 0 && (
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); handleOpenItem(catItems[0]); }}
-                              className="px-2.5 py-1 rounded-lg bg-[#EA580C] hover:bg-orange-500 text-white shadow transition-all"
-                            >
-                              Read Now
-                            </button>
-                          )}
-                        </div>
+                      <div className="p-4 flex items-center justify-between gap-3">
+                        <p className={`text-xs line-clamp-2 ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>{cat.description}</p>
+                        <ChevronRight className="w-4 h-4 text-[#B08946] shrink-0 group-hover:translate-x-0.5 transition-transform" />
                       </div>
                     </div>
                   );
@@ -4928,38 +4763,142 @@ export default function App() {
               </div>
             </section>
 
-            {/* Filter & Sacred Library Items Grid */}
-            <section id="library-items-section" aria-labelledby="library-items-heading" className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
-              <div
-                className={`p-4 sm:p-5 rounded-2xl border mb-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 ${
-                  darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-amber-50/70 border-amber-900/10'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 id="library-items-heading" className="text-xl sm:text-2xl font-extrabold">
-                      {selectedCategory === 'All' ? 'All Sacred Knowledge' : `${selectedCategory} Collection`}
-                    </h2>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#EA580C]/15 text-[#EA580C] text-xs font-bold">
-                      {filteredItems.length} / {approvedItems.length} Entries
-                    </span>
-                  </div>
-                  <p className={`text-xs mt-0.5 ${darkMode ? 'text-amber-300/70' : 'text-[#78523A]'}`}>
-                    Admin-approved scriptures synced globally across all browsers &amp; devices
+            {/* 4. Signature Interactive Feature: 108-Bead Naam Jaap Sanctuary */}
+            <section aria-labelledby="naam-jaap-spotlight-heading" className="bg-[#4A1215] text-[#FBF8F1] border-y border-[#B08946]/40">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-7 space-y-3 text-left">
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-[#E5C98B] font-semibold">
+                    Signature Interactive Practice · 108 Digital Mala
+                  </span>
+                  <h2 id="naam-jaap-spotlight-heading" className="font-editorial text-3xl sm:text-4xl font-semibold leading-tight">
+                    108-Bead Naam Jaap Sanctuary
+                  </h2>
+                  <p className="text-sm text-[#E6DCCB] max-w-xl leading-relaxed">
+                    Cultivate daily stillness with our Rudraksha and Tulsi digital mala. Track Radha Naam, Ram Naam, Hare Krishna, Om Namah Shivaya, or Gayatri Mantra with 528Hz chime resonance, Sankalpa streak tracking, and Dhyana timer.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start lg:justify-end">
-                  <div className="flex items-center gap-1 rounded-xl p-1 bg-amber-500/10 border border-amber-500/20">
+                <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
+                  <button
+                    onClick={handleIncrementJaap}
+                    className="px-5 py-3 rounded bg-[#B08946] hover:bg-[#C5A059] text-[#1C1917] font-bold text-xs sm:text-sm transition-colors flex items-center gap-2"
+                  >
+                    <Flame className="w-4 h-4" />
+                    <span>Chant +1 (Bead {currentCount % 108 === 0 && currentCount > 0 ? 108 : currentCount % 108}/108)</span>
+                  </button>
+                  <button
+                    onClick={handleResetJaap}
+                    className="px-4 py-3 rounded border border-[#E5C98B]/40 hover:bg-white/10 text-[#FBF8F1] text-xs font-semibold transition-colors"
+                  >
+                    Reset
+                  </button>
+                  <a
+                    href="/naam-jaap-counter"
+                    onClick={(e) => { e.preventDefault(); setActiveView('jaap'); }}
+                    className="px-5 py-3 rounded bg-[#FBF8F1] hover:bg-[#F3ECE0] text-[#4A1215] text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5"
+                  >
+                    <span>Enter Full Sanctuary</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            {/* 5. Editorial Split: Featured Indian Saints & Festivals / Temples / Hindu Knowledge */}
+            <section className={`py-16 border-b ${darkMode ? 'bg-[#18120F] border-[#B08946]/20' : 'bg-[#F3ECE0]/55 border-[#B08946]/25'}`}>
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+                {/* Left Column: Featured Indian Saints & Spiritual Personalities */}
+                <div className="lg:col-span-6 space-y-6">
+                  <div className="border-b border-[#B08946]/30 pb-3">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-[#B08946] font-semibold">Sant Parampara</span>
+                    <h2 className="font-editorial text-3xl font-semibold mt-1">Indian Saints &amp; Spiritual Masters</h2>
+                  </div>
+                  <div className="space-y-4">
+                    {[
+                      { id: 'sant-teachings-bhakti-movement', label: 'Bhakti Movement · Kabir, Mirabai, Surdas & Tukaram' },
+                      { id: 'shri-hanuman-chalisa-full', label: 'Goswami Tulsidas · Shri Hanuman Chalisa (40 Verses)' },
+                      { id: 'nirvana-shatkam-adi-shankara', label: 'Jagadguru Adi Shankaracharya · Nirvana Shatkam' }
+                    ].map((entry) => {
+                      const found = approvedItems.find((i) => i.id === entry.id);
+                      if (!found) return null;
+                      return (
+                        <a
+                          key={entry.id}
+                          href={`/scripture/${encodeURIComponent(found.id)}`}
+                          onClick={(e) => { e.preventDefault(); handleOpenItem(found); }}
+                          className={`block p-4 border transition-colors ${
+                            darkMode ? 'bg-[#14100E] border-[#B08946]/25 hover:border-[#D4B475]' : 'bg-[#FBF8F1] border-[#B08946]/30 hover:border-[#6B1D1D]'
+                          }`}
+                        >
+                          <div className="text-[11px] uppercase tracking-wider text-[#B08946] font-semibold">{entry.label}</div>
+                          <div className="font-editorial text-xl font-semibold mt-1">{found.title}</div>
+                          <p className={`text-xs mt-1 line-clamp-2 ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>{found.description}</p>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right Column: Festivals, Temples & Hindu Knowledge */}
+                <div className="lg:col-span-6 space-y-6">
+                  <div className="border-b border-[#B08946]/30 pb-3">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-[#B08946] font-semibold">Living Traditions</span>
+                    <h2 className="font-editorial text-3xl font-semibold mt-1">Festivals, Temples &amp; Philosophy</h2>
+                  </div>
+                  <div className="space-y-4">
+                    {[
+                      { id: 'hindu-festivals-utsav-vrat', label: 'Utsav & Vrat · Annual Sacred Calendar' },
+                      { id: 'jagannath-temple-puri', label: 'Char Dham · Shree Jagannath Temple, Puri' },
+                      { id: 'hindu-philosophy-shad-darshana', label: 'Shad Darshana · Six Orthodox Schools of Philosophy' }
+                    ].map((entry) => {
+                      const found = approvedItems.find((i) => i.id === entry.id);
+                      if (!found) return null;
+                      return (
+                        <a
+                          key={entry.id}
+                          href={`/scripture/${encodeURIComponent(found.id)}`}
+                          onClick={(e) => { e.preventDefault(); handleOpenItem(found); }}
+                          className={`block p-4 border transition-colors ${
+                            darkMode ? 'bg-[#14100E] border-[#B08946]/25 hover:border-[#D4B475]' : 'bg-[#FBF8F1] border-[#B08946]/30 hover:border-[#6B1D1D]'
+                          }`}
+                        >
+                          <div className="text-[11px] uppercase tracking-wider text-[#B08946] font-semibold">{entry.label}</div>
+                          <div className="font-editorial text-xl font-semibold mt-1">{found.title}</div>
+                          <p className={`text-xs mt-1 line-clamp-2 ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>{found.description}</p>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 6. Complete Curated Archive & Filterable Library */}
+            <section id="library-items-section" aria-labelledby="library-items-heading" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+              <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5 mb-8 border-b border-[#B08946]/30 pb-5">
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-[#B08946] font-semibold">
+                    Complete Digital Catalogue
+                  </span>
+                  <h2 id="library-items-heading" className="font-editorial text-3xl sm:text-4xl font-semibold mt-1">
+                    {selectedCategory === 'All' ? 'All Sacred Texts & Chronicles' : `${selectedCategory} Collection`}
+                    <span className="text-base font-sans-clean font-normal ml-3 text-[#B08946]">
+                      ({filteredItems.length} of {approvedItems.length})
+                    </span>
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className={`flex items-center rounded border p-0.5 ${darkMode ? 'border-[#B08946]/30 bg-[#1B1512]' : 'border-[#B08946]/35 bg-white'}`}>
                     {['All', 'Text', 'PDF', 'Video'].map((fmt) => (
                       <button
                         key={fmt}
                         onClick={() => setSelectedMediaFormat(fmt)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                          selectedMediaFormat === fmt ? 'bg-[#EA580C] text-white shadow' : darkMode ? 'text-amber-200/80' : 'text-[#78523A]'
+                        className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                          selectedMediaFormat === fmt ? 'bg-[#6B1D1D] text-[#FBF8F1]' : darkMode ? 'text-[#C9BCAE]' : 'text-[#5C4D42]'
                         }`}
                       >
-                        {fmt === 'All' ? 'All Formats' : fmt}
+                        {fmt}
                       </button>
                     ))}
                   </div>
@@ -4967,11 +4906,11 @@ export default function App() {
                   <select
                     value={selectedLanguageFilter}
                     onChange={(e) => setSelectedLanguageFilter(e.target.value)}
-                    className={`px-3 py-1.5 rounded-xl border text-xs font-bold focus:outline-none ${
-                      darkMode ? 'bg-[#22160F] border-amber-500/25 text-amber-100' : 'bg-white border-amber-900/15 text-[#2C1A12]'
+                    className={`px-3 py-1.5 rounded border text-xs font-medium focus:outline-none ${
+                      darkMode ? 'bg-[#1B1512] border-[#B08946]/30 text-[#F5EFE4]' : 'bg-white border-[#B08946]/35 text-[#1C1917]'
                     }`}
                   >
-                    <option value="All">🌐 All 27 Languages (Indian &amp; World)</option>
+                    <option value="All">All 27 Languages</option>
                     {SUPPORTED_LANGUAGES.map((l) => (
                       <option key={l.id} value={l.id}>{l.label}</option>
                     ))}
@@ -4979,8 +4918,12 @@ export default function App() {
 
                   <button
                     onClick={() => setShowBookmarksOnly((prev) => !prev)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
-                      showBookmarksOnly ? 'bg-[#EA580C] text-white border-[#EA580C]' : darkMode ? 'bg-[#22160F] text-amber-200 border-amber-500/25' : 'bg-white text-[#78523A] border-amber-900/15'
+                    className={`px-3 py-1.5 rounded text-xs font-medium border flex items-center gap-1.5 transition-colors ${
+                      showBookmarksOnly
+                        ? 'bg-[#6B1D1D] text-[#FBF8F1] border-[#6B1D1D]'
+                        : darkMode
+                        ? 'bg-[#1B1512] text-[#E6DCCB] border-[#B08946]/30'
+                        : 'bg-white text-[#5C4D42] border-[#B08946]/35'
                     }`}
                   >
                     <Bookmark className="w-3.5 h-3.5" />
@@ -4990,26 +4933,31 @@ export default function App() {
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className={`px-3 py-1.5 rounded-xl border text-xs font-bold focus:outline-none ${
-                      darkMode ? 'bg-[#22160F] border-amber-500/25 text-amber-100' : 'bg-white border-amber-900/15 text-[#2C1A12]'
+                    className={`px-3 py-1.5 rounded border text-xs font-medium focus:outline-none ${
+                      darkMode ? 'bg-[#1B1512] border-[#B08946]/30 text-[#F5EFE4]' : 'bg-white border-[#B08946]/35 text-[#1C1917]'
                     }`}
                   >
-                    <option value="featured">Featured First</option>
-                    <option value="popular">Most Viewed</option>
-                    <option value="likes">Most Liked</option>
+                    <option value="featured">Curated Order</option>
+                    <option value="popular">Most Read</option>
+                    <option value="likes">Most Appreciated</option>
                   </select>
                 </div>
               </div>
 
+              {/* Category Filter Strip */}
               <div className="mb-8 flex items-center gap-2 overflow-x-auto pb-2">
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('All')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
-                    selectedCategory === 'All' ? 'bg-[#EA580C] text-white shadow-md' : darkMode ? 'bg-[#18100B] border border-amber-500/25 text-amber-200' : 'bg-white border border-amber-900/15 text-[#78523A]'
+                  className={`px-3.5 py-1.5 rounded text-xs font-medium shrink-0 border transition-colors ${
+                    selectedCategory === 'All'
+                      ? 'bg-[#6B1D1D] text-[#FBF8F1] border-[#6B1D1D]'
+                      : darkMode
+                      ? 'bg-[#1B1512] border-[#B08946]/25 text-[#C9BCAE]'
+                      : 'bg-white border-[#B08946]/30 text-[#5C4D42] hover:border-[#6B1D1D]'
                   }`}
                 >
-                  All Content ({approvedItems.length})
+                  All ({approvedItems.length})
                 </button>
                 {CATEGORIES.map((cat) => {
                   const catCount = approvedItems.filter((i) => i.category === cat.id).length;
@@ -5019,8 +4967,12 @@ export default function App() {
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(active ? 'All' : cat.id)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
-                        active ? 'bg-[#EA580C] text-white shadow-md' : darkMode ? 'bg-[#18100B] border border-amber-500/20 text-amber-200/85' : 'bg-white border border-amber-900/15 text-[#78523A]'
+                      className={`px-3.5 py-1.5 rounded text-xs font-medium shrink-0 border transition-colors ${
+                        active
+                          ? 'bg-[#6B1D1D] text-[#FBF8F1] border-[#6B1D1D]'
+                          : darkMode
+                          ? 'bg-[#1B1512] border-[#B08946]/20 text-[#C9BCAE]'
+                          : 'bg-white border-[#B08946]/30 text-[#5C4D42] hover:border-[#6B1D1D]'
                       }`}
                     >
                       {cat.name} ({catCount})
@@ -5029,7 +4981,8 @@ export default function App() {
                 })}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* Refined Archival Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 {filteredItems.map((item) => {
                   const isLiked = likedIds.includes(item.id);
                   const isBookmarked = bookmarkedIds.includes(item.id);
@@ -5039,55 +4992,45 @@ export default function App() {
                     <article
                       key={item.id}
                       onClick={() => handleOpenItem(item)}
-                      className={`rounded-2xl border overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col group animate-fade-in-up ${
-                        darkMode ? 'bg-[#18100B] border-amber-500/20 hover:border-amber-400/60' : 'bg-white border-amber-900/10 hover:border-amber-400'
+                      className={`border transition-colors duration-200 cursor-pointer flex flex-col group ${
+                        darkMode
+                          ? 'bg-[#1A1411] border-[#B08946]/20 hover:border-[#D4B475]'
+                          : 'bg-white border-[#B08946]/30 hover:border-[#6B1D1D]'
                       }`}
                     >
-                      <div className="h-56 overflow-hidden relative bg-[#1C0F0A]">
+                      <div className="h-52 overflow-hidden relative bg-[#1C0F0A]">
                         <SacredImageFrame
                           src={item.imageUrl || fallbackArtworkForItem(item)}
                           fallbackSrc={item.fallbackImageUrl || fallbackArtworkForItem(item)}
                           alt={item.title}
-                          mode={imageFitMode}
+                          mode="cover-top"
                           className="w-full h-full"
-                          imgClassName="group-hover:scale-105"
+                          imgClassName="group-hover:scale-[1.03]"
                         />
                         <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
-                          <span className="px-2.5 py-1 rounded-lg bg-[#2C1A12]/85 backdrop-blur text-amber-200 text-xs font-bold border border-amber-400/20">
-                            {item.sanskritBadge || item.category}
+                          <span className="px-2.5 py-0.5 bg-[#1C1917]/85 text-[#E5C98B] text-[10px] uppercase tracking-wider font-semibold border border-[#B08946]/40">
+                            {item.category}
                           </span>
-                          {item.isFeatured && (
-                            <span className="px-2.5 py-1 rounded-lg bg-[#EA580C] text-white text-xs font-bold flex items-center gap-1 shadow">
-                              <SacredLotusIcon className="w-3 h-3" /> Featured
-                            </span>
-                          )}
                           {item.pdfUrl && (
-                            <span className="px-2 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold flex items-center gap-1 shadow">
-                              <FileText className="w-3 h-3" /> PDF
-                            </span>
-                          )}
-                          {item.videoUrl && (
-                            <span className="px-2 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold flex items-center gap-1 shadow">
-                              <Play className="w-3 h-3" /> Video
+                            <span className="px-2 py-0.5 bg-[#6B1D1D] text-[#FBF8F1] text-[10px] uppercase tracking-wider font-semibold">
+                              PDF
                             </span>
                           )}
                         </div>
                         <button
                           onClick={(e) => toggleBookmark(item.id, e)}
-                          className={`absolute top-3 right-3 z-10 p-2 rounded-full backdrop-blur transition-all ${
-                            isBookmarked ? 'bg-[#EA580C] text-white' : 'bg-black/50 text-white hover:bg-black/75'
+                          aria-label="Save bookmark"
+                          className={`absolute top-3 right-3 z-10 p-1.5 rounded transition-colors ${
+                            isBookmarked ? 'bg-[#6B1D1D] text-white' : 'bg-black/55 text-white hover:bg-black/80'
                           }`}
                         >
-                          <Bookmark className="w-4 h-4" />
+                          <Bookmark className="w-3.5 h-3.5" />
                         </button>
-                        <div className="absolute bottom-2.5 right-3 z-10 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur text-emerald-300 text-[10px] font-bold flex items-center gap-1 border border-emerald-400/30">
-                          <CheckCircle2 className="w-3 h-3" /> Verified
-                        </div>
                       </div>
 
                       <div className="p-5 flex-1 flex flex-col justify-between">
                         <div>
-                          <h3 className={`font-bold text-lg group-hover:text-[#EA580C] transition-colors line-clamp-2 ${darkMode ? 'text-amber-50' : 'text-[#2C1A12]'}`}>
+                          <h3 className={`font-editorial text-xl font-semibold leading-snug group-hover:text-[#6B1D1D] dark:group-hover:text-[#D4B475] transition-colors line-clamp-2 ${darkMode ? 'text-[#FBF8F1]' : 'text-[#1C1917]'}`}>
                             <a
                               href={`/scripture/${encodeURIComponent(item.id)}`}
                               onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleOpenItem(item); }}
@@ -5096,39 +5039,28 @@ export default function App() {
                               {item.title}
                             </a>
                           </h3>
-                          <p className={`text-xs mt-2 line-clamp-3 leading-relaxed ${darkMode ? 'text-amber-200/75' : 'text-[#78523A]'}`}>
+                          <p className={`text-xs mt-2 line-clamp-3 leading-relaxed ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
                             {item.description}
                           </p>
                         </div>
 
-                        <div className="mt-4">
-                          <div className="flex flex-wrap gap-1.5 mb-3">
-                            {(item.tags || []).slice(0, 3).map((tag, idx) => (
-                              <span key={idx} className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${darkMode ? 'bg-amber-500/10 text-amber-300' : 'bg-amber-100/80 text-[#9A3412]'}`}>
-                                #{tag}
-                              </span>
-                            ))}
-                            <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${darkMode ? 'bg-emerald-500/15 text-emerald-300' : 'bg-emerald-100 text-emerald-800'}`}>
-                              EN · हिं · सं ({Math.max(1, Math.ceil(englishBody.split(/\s+/).length / 180))} min read)
-                            </span>
-                          </div>
-
-                          <div className={`pt-3 border-t flex items-center justify-between text-xs ${darkMode ? 'border-amber-500/15 text-amber-300/75' : 'border-amber-900/10 text-[#78523A]'}`}>
-                            <div className="flex items-center gap-2.5">
-                              <span className="flex items-center gap-1 text-emerald-500 font-semibold"><CheckCircle2 className="w-3.5 h-3.5" /> Authentic</span>
-                              <button onClick={(e) => toggleLike(item.id, e)} className={`flex items-center gap-1 hover:text-[#EA580C] ${isLiked ? 'text-red-500 font-bold' : ''}`}>
-                                <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-red-500 text-red-500' : ''}`} />
+                        <div className="mt-5">
+                          <div className={`pt-3 border-t flex items-center justify-between text-xs ${darkMode ? 'border-[#B08946]/20 text-[#B5A898]' : 'border-[#B08946]/25 text-[#5C4D42]'}`}>
+                            <div className="flex items-center gap-3">
+                              <span>{Math.max(1, Math.ceil(englishBody.split(/\s+/).length / 180))} min read</span>
+                              <button onClick={(e) => toggleLike(item.id, e)} className={`flex items-center gap-1 hover:text-[#6B1D1D] ${isLiked ? 'text-[#6B1D1D] dark:text-[#D4B475] font-semibold' : ''}`}>
+                                <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
                                 <span>{item.likes || 0}</span>
                               </button>
                               <button
                                 onClick={(e) => { e.stopPropagation(); setEditingItem(item); }}
-                                className="px-2 py-0.5 rounded-md bg-amber-500/15 hover:bg-[#EA580C] text-[#EA580C] hover:text-white font-bold flex items-center gap-1 transition-all"
+                                className="hover:text-[#6B1D1D] dark:hover:text-[#D4B475] flex items-center gap-1"
                               >
                                 <Edit3 className="w-3 h-3" /> Edit
                               </button>
                             </div>
-                            <span className="font-bold text-[#EA580C] flex items-center gap-0.5">
-                              Read Full Text <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="font-semibold text-[#6B1D1D] dark:text-[#D4B475] flex items-center gap-0.5">
+                              Read <ChevronRight className="w-3.5 h-3.5" />
                             </span>
                           </div>
                         </div>
@@ -5139,15 +5071,15 @@ export default function App() {
               </div>
             </section>
 
-            {/* SEO FAQ Hub */}
-            <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className={`rounded-3xl p-6 sm:p-8 border space-y-6 ${darkMode ? 'bg-[#160F0A] border-amber-500/20' : 'bg-amber-50/60 border-amber-900/10'}`}>
-                <h2 className="text-xl sm:text-2xl font-extrabold">108 Naam Jaap Counter – Frequently Asked Questions</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* 7. Editorial FAQ Hub */}
+            <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className={`p-6 sm:p-10 border space-y-6 ${darkMode ? 'bg-[#1A1411] border-[#B08946]/25' : 'bg-[#F3ECE0]/60 border-[#B08946]/30'}`}>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-semibold">Frequently Asked Questions</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {NAAM_JAAP_SEO_FAQS.map((faq, idx) => (
-                    <div key={idx} className={`p-4 rounded-2xl border ${darkMode ? 'bg-[#1F140E] border-amber-500/15' : 'bg-white border-amber-900/10'}`}>
-                      <h3 className="font-bold text-sm text-[#EA580C]">{faq.q}</h3>
-                      <p className={`text-xs mt-1.5 leading-relaxed ${darkMode ? 'text-amber-100/85' : 'text-[#78523A]'}`}>{faq.a}</p>
+                    <div key={idx} className="space-y-1.5">
+                      <h3 className="font-semibold text-sm text-[#6B1D1D] dark:text-[#D4B475]">{faq.q}</h3>
+                      <p className={`text-xs sm:text-sm leading-relaxed ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>{faq.a}</p>
                     </div>
                   ))}
                 </div>
@@ -5163,28 +5095,28 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => { setActiveView('home'); if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className={`px-4 py-2.5 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition-all ${
-                  darkMode ? 'bg-[#22160F] border-amber-500/40 text-amber-200 hover:bg-[#EA580C] hover:text-white' : 'bg-white border-amber-900/20 text-[#2C1A12] hover:bg-[#EA580C] hover:text-white'
+                className={`px-4 py-2.5 rounded border-2 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition-all ${
+                  darkMode ? 'bg-[#22160F] border-amber-500/40 text-amber-200 hover:bg-[#6B1D1D] hover:text-white' : 'bg-white border-amber-900/20 text-[#1C1917] hover:bg-[#6B1D1D] hover:text-white'
                 }`}
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>← Back to Sacred Library (Home)</span>
               </button>
-              <span className={`text-xs font-bold ${darkMode ? 'text-amber-300/80' : 'text-[#78523A]'}`}>🕉️ Sanatan Setu · 108-Bead Digital Mala Sanctuary</span>
+              <span className={`text-xs font-bold ${darkMode ? 'text-amber-300/80' : 'text-[#5C4D42]'}`}>🕉️ Sanatan Setu · 108-Bead Digital Mala Sanctuary</span>
             </div>
 
             <div className="text-center mb-6 space-y-1.5">
-              <h1 className={`text-2xl sm:text-4xl font-black tracking-tight ${darkMode ? 'text-amber-50' : 'text-[#2C1A12]'}`}>
+              <h1 className={`text-2xl sm:text-4xl font-black tracking-tight ${darkMode ? 'text-amber-50' : 'text-[#1C1917]'}`}>
                 {!isCustomMantra && MANTRA_ROUTE_SLUGS[selectedMantraId]
                   ? `${activeMantra.name} — 108-Bead Naam Jaap Counter`
                   : 'Online 108-Bead Naam Jaap Counter (Digital Japa Mala)'}
               </h1>
-              <p className={`text-xs sm:text-sm max-w-2xl mx-auto ${darkMode ? 'text-amber-200/80' : 'text-[#78523A]'}`}>
+              <p className={`text-xs sm:text-sm max-w-2xl mx-auto ${darkMode ? 'text-amber-200/80' : 'text-[#5C4D42]'}`}>
                 Chant with 528Hz sacred chime feedback, automatic 108-bead mala tracking, Dhyana timer, and daily Sankalpa streak.
               </p>
             </div>
 
-            <div className="bg-gradient-to-r from-amber-800 via-orange-600 to-amber-900 rounded-3xl p-6 text-white shadow-xl mb-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+            <div className="bg-gradient-to-r from-[#4A1215] via-[#6B1D1D] to-[#3B0E10] rounded-md p-6 text-white shadow-xl mb-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
               <div>
                 <div className="text-xs uppercase tracking-widest text-amber-200">Current Mala Bead</div>
                 <div className="text-3xl sm:text-4xl font-black text-amber-100 mt-1">
@@ -5207,7 +5139,7 @@ export default function App() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-5 space-y-6">
-                <div className={`rounded-3xl p-6 border shadow-sm ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
+                <div className={`rounded-md p-6 border shadow-sm ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
                   <h2 className="text-lg font-bold mb-3 flex items-center gap-2">
                     <SacredLotusIcon className="w-5 h-5 text-orange-500" />
                     <span>Select Sacred Mantra</span>
@@ -5217,9 +5149,9 @@ export default function App() {
                       <button
                         key={m.id}
                         onClick={() => { setIsCustomMantra(false); setSelectedMantraId(m.id); }}
-                        className={`w-full text-left p-3.5 rounded-2xl border transition-all ${
+                        className={`w-full text-left p-3.5 rounded border transition-all ${
                           !isCustomMantra && selectedMantraId === m.id
-                            ? darkMode ? 'bg-amber-500/20 border-[#EA580C]' : 'bg-amber-50 border-[#EA580C]'
+                            ? darkMode ? 'bg-amber-500/20 border-[#6B1D1D]' : 'bg-amber-50 border-[#6B1D1D]'
                             : darkMode ? 'bg-[#22160F] border-amber-500/15' : 'bg-white border-amber-900/10'
                         }`}
                       >
@@ -5229,7 +5161,7 @@ export default function App() {
                     ))}
                   </div>
                   <div className={`mt-4 pt-4 border-t ${darkMode ? 'border-amber-500/20' : 'border-amber-900/10'}`}>
-                    <label className="block text-xs font-bold uppercase text-[#EA580C] mb-1.5">Or Enter Custom Mantra</label>
+                    <label className="block text-xs font-bold uppercase text-[#6B1D1D] dark:text-[#D4B475] mb-1.5">Or Enter Custom Mantra</label>
                     <input
                       type="text"
                       value={customMantraText}
@@ -5242,8 +5174,8 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-7 flex flex-col items-center justify-center">
-                <div className={`rounded-3xl p-8 border shadow-lg w-full text-center relative overflow-hidden ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
-                  <span className="text-xs font-bold text-[#EA580C] uppercase tracking-widest">{activeMantra.deity}</span>
+                <div className={`rounded-md p-8 border shadow-lg w-full text-center relative overflow-hidden ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
+                  <span className="text-xs font-bold text-[#6B1D1D] dark:text-[#D4B475] uppercase tracking-widest">{activeMantra.deity}</span>
                   <h2 className="text-2xl font-black mt-1">{activeMantra.name}</h2>
                   <p className={`font-serif text-lg mt-2 font-medium px-4 ${darkMode ? 'text-amber-300' : 'text-[#9A3412]'}`}>&ldquo;{activeMantra.sanskrit}&rdquo;</p>
 
@@ -5264,7 +5196,7 @@ export default function App() {
                     ))}
                     <button
                       onClick={handleIncrementJaap}
-                      className={`w-60 h-60 rounded-full bg-gradient-to-br from-[#EA580C] via-amber-600 to-amber-800 text-white shadow-2xl flex flex-col items-center justify-center transition-all active:scale-95 border-8 border-amber-300/60 relative z-10 animate-pulse-glow ${pulseEffect ? 'scale-105' : ''}`}
+                      className={`w-60 h-60 rounded-full bg-gradient-to-br from-[#6B1D1D] via-[#5A1618] to-[#3B0E10] text-white shadow-2xl flex flex-col items-center justify-center transition-all active:scale-95 border-8 border-amber-300/60 relative z-10 animate-pulse-glow ${pulseEffect ? 'scale-105' : ''}`}
                     >
                       <div className="text-xs font-bold uppercase tracking-widest text-amber-200 mb-1">TAP BEAD TO CHANT</div>
                       <div className="text-5xl sm:text-6xl font-black">{currentCount}</div>
@@ -5272,13 +5204,13 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="mb-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-bold text-[#EA580C]">
+                  <div className="mb-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-bold text-[#6B1D1D] dark:text-[#D4B475]">
                     <Flame className="w-4 h-4 fill-orange-500 text-orange-500" />
                     <span>🔥 {jaapStreak}-Day Sankalpa Streak</span>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
-                    <button onClick={() => setAutoJaapActive(!autoJaapActive)} className="px-5 py-3 rounded-2xl bg-amber-500/15 text-[#EA580C] text-xs font-bold flex items-center gap-2">
+                    <button onClick={() => setAutoJaapActive(!autoJaapActive)} className="px-5 py-3 rounded bg-amber-500/15 text-[#6B1D1D] dark:text-[#D4B475] text-xs font-bold flex items-center gap-2">
                       {autoJaapActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                       <span>{autoJaapActive ? 'Pause Auto-Chanting' : 'Start Hands-Free Auto Jaap'}</span>
                     </button>
@@ -5286,12 +5218,12 @@ export default function App() {
                       href={`https://wa.me/?text=${encodeURIComponent(`🕉️ Hari Om! I just completed ${currentCount} chants (${Math.floor(currentCount / 108)} Mala) of ${activeMantra.name} on Sanatan Setu 108-Bead Digital Mala! Join daily Naam Jaap here: https://sanatansetulibrary.com${(!isCustomMantra && MANTRA_ROUTE_SLUGS[selectedMantraId]) || '/naam-jaap-counter'}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow"
+                      className="px-5 py-3 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow"
                     >
                       <Share2 className="w-4 h-4" />
                       <span>Share Sankalpa on WhatsApp</span>
                     </a>
-                    <button onClick={handleResetJaap} className="px-5 py-3 rounded-2xl bg-red-600 text-white text-xs font-bold flex items-center gap-2">
+                    <button onClick={handleResetJaap} className="px-5 py-3 rounded bg-red-600 text-white text-xs font-bold flex items-center gap-2">
                       <XCircle className="w-4 h-4" />
                       <span>Cancel Old Jaap &amp; Start New</span>
                     </button>
@@ -5307,11 +5239,11 @@ export default function App() {
           <div className="py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
               <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-[#EA580C] text-xs font-bold uppercase tracking-wider mb-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-[#6B1D1D] dark:text-[#D4B475] text-xs font-bold uppercase tracking-wider mb-2">
                   <ShieldCheck className="w-4 h-4" /> Content Authenticity &amp; Global Sync
                 </span>
                 <h1 className="text-2xl sm:text-4xl font-black">Admin Approval Dashboard</h1>
-                <p className={`text-xs sm:text-sm mt-1 ${darkMode ? 'text-amber-200/75' : 'text-[#78523A]'}`}>
+                <p className={`text-xs sm:text-sm mt-1 ${darkMode ? 'text-amber-200/75' : 'text-[#5C4D42]'}`}>
                   Approve visitor uploads &amp; edit proposals and sync every update globally across all browsers &amp; devices.
                 </p>
               </div>
@@ -5320,7 +5252,7 @@ export default function App() {
                   <button onClick={() => fetchGlobalItems(true)} className="px-3.5 py-2.5 rounded-xl bg-emerald-600/20 text-emerald-500 text-xs font-bold">
                     🔄 Refresh Queue
                   </button>
-                  <button onClick={() => setIsUploadOpen(true)} className="px-4 py-2.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold flex items-center gap-1.5 shadow">
+                  <button onClick={() => setIsUploadOpen(true)} className="px-4 py-2.5 rounded-xl bg-[#6B1D1D] text-white text-xs font-bold flex items-center gap-1.5 shadow">
                     <Plus className="w-4 h-4" /> Add Verified Scripture
                   </button>
                   <button onClick={handleRestoreDefaults} className="px-3.5 py-2.5 rounded-xl border border-amber-500/30 text-xs font-bold">
@@ -5334,12 +5266,12 @@ export default function App() {
             </div>
 
             {!isAdminAuthenticated ? (
-              <div className={`max-w-md mx-auto rounded-3xl p-8 border shadow-xl text-center ${darkMode ? 'bg-[#18100B] border-amber-500/25' : 'bg-white border-amber-900/15'}`}>
-                <div className="w-14 h-14 rounded-2xl bg-orange-500/15 text-[#EA580C] flex items-center justify-center mx-auto mb-4">
+              <div className={`max-w-md mx-auto rounded-md p-8 border shadow-xl text-center ${darkMode ? 'bg-[#18100B] border-amber-500/25' : 'bg-white border-amber-900/15'}`}>
+                <div className="w-14 h-14 rounded bg-orange-500/15 text-[#6B1D1D] dark:text-[#D4B475] flex items-center justify-center mx-auto mb-4">
                   <Lock className="w-7 h-7" />
                 </div>
                 <h2 className="text-xl font-black">Admin Authentication Required</h2>
-                <p className={`text-xs mt-1 mb-6 ${darkMode ? 'text-amber-300/70' : 'text-[#78523A]'}`}>
+                <p className={`text-xs mt-1 mb-6 ${darkMode ? 'text-amber-300/70' : 'text-[#5C4D42]'}`}>
                   Only the site administrator can approve uploaded scriptures or publish global edits.
                 </p>
                 <form onSubmit={handleAdminLogin} className="space-y-4 text-left">
@@ -5348,9 +5280,9 @@ export default function App() {
                     value={adminPasscodeInput}
                     onChange={(e) => setAdminPasscodeInput(e.target.value)}
                     placeholder="Enter your secret Admin password"
-                    className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-[#EA580C] ${darkMode ? 'bg-[#22160F] border-amber-500/30 text-amber-50' : 'bg-amber-50/50 border-amber-900/20'}`}
+                    className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-[#6B1D1D] ${darkMode ? 'bg-[#22160F] border-amber-500/30 text-amber-50' : 'bg-amber-50/50 border-amber-900/20'}`}
                   />
-                  <button type="submit" className="w-full py-3 rounded-xl bg-[#EA580C] hover:bg-orange-700 text-white text-xs font-bold uppercase tracking-wider shadow-lg">
+                  <button type="submit" className="w-full py-3 rounded-xl bg-[#6B1D1D] hover:bg-orange-700 text-white text-xs font-bold uppercase tracking-wider shadow-lg">
                     Unlock Admin Dashboard
                   </button>
                 </form>
@@ -5361,14 +5293,14 @@ export default function App() {
                 <div className="flex flex-wrap gap-2 mb-6 border-b border-amber-500/20 pb-4">
                   <button
                     onClick={() => setAdminTab('pending')}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${adminTab === 'pending' ? 'bg-[#EA580C] text-white shadow' : darkMode ? 'bg-[#18100B] text-amber-200' : 'bg-white text-[#78523A]'}`}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${adminTab === 'pending' ? 'bg-[#6B1D1D] text-white shadow' : darkMode ? 'bg-[#18100B] text-amber-200' : 'bg-white text-[#5C4D42]'}`}
                   >
                     <Clock className="w-4 h-4" />
                     <span>Pending Approval Queue ({pendingItems.length})</span>
                   </button>
                   <button
                     onClick={() => setAdminTab('published')}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${adminTab === 'published' ? 'bg-[#EA580C] text-white shadow' : darkMode ? 'bg-[#18100B] text-amber-200' : 'bg-white text-[#78523A]'}`}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${adminTab === 'published' ? 'bg-[#6B1D1D] text-white shadow' : darkMode ? 'bg-[#18100B] text-amber-200' : 'bg-white text-[#5C4D42]'}`}
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Published Authentic Content ({approvedItems.length})</span>
@@ -5382,7 +5314,7 @@ export default function App() {
                   </button>
                   <button
                     onClick={() => setAdminTab('seo')}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${adminTab === 'seo' ? 'bg-[#EA580C] text-white shadow' : darkMode ? 'bg-[#18100B] text-amber-200' : 'bg-white text-[#78523A]'}`}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 ${adminTab === 'seo' ? 'bg-[#6B1D1D] text-white shadow' : darkMode ? 'bg-[#18100B] text-amber-200' : 'bg-white text-[#5C4D42]'}`}
                   >
                     <FileText className="w-4 h-4" />
                     <span>SEO Status &amp; Password</span>
@@ -5393,16 +5325,16 @@ export default function App() {
                 {adminTab === 'pending' && (
                   <div className="space-y-4">
                     {pendingItems.length === 0 ? (
-                      <div className={`rounded-3xl p-10 text-center border ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
+                      <div className={`rounded-md p-10 text-center border ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
                         <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
                         <h3 className="text-lg font-bold">All Uploaded Content Reviewed!</h3>
-                        <p className={`text-xs mt-1 max-w-md mx-auto ${darkMode ? 'text-amber-300/70' : 'text-[#78523A]'}`}>
+                        <p className={`text-xs mt-1 max-w-md mx-auto ${darkMode ? 'text-amber-300/70' : 'text-[#5C4D42]'}`}>
                           Any visitor upload or edit proposal waits right here until you click Approve &amp; Publish.
                         </p>
                       </div>
                     ) : (
                       pendingItems.map((item) => (
-                        <div key={item.id} className={`rounded-2xl p-6 border shadow-md flex flex-col lg:flex-row gap-6 justify-between ${darkMode ? 'bg-[#18100B] border-amber-500/30' : 'bg-white border-amber-300'}`}>
+                        <div key={item.id} className={`rounded p-6 border shadow-md flex flex-col lg:flex-row gap-6 justify-between ${darkMode ? 'bg-[#18100B] border-amber-500/30' : 'bg-white border-amber-300'}`}>
                           <div className="flex flex-col sm:flex-row gap-4 flex-1">
                             <img
                               src={item.imageUrl || fallbackArtworkForItem(item)}
@@ -5414,11 +5346,11 @@ export default function App() {
                                 <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-500 text-[11px] font-bold">
                                   {item.isProposedEditFor ? '📝 PENDING EDIT PROPOSAL' : 'PENDING ADMIN APPROVAL'}
                                 </span>
-                                <span className="text-xs font-bold text-[#EA580C]">{item.category}</span>
+                                <span className="text-xs font-bold text-[#6B1D1D] dark:text-[#D4B475]">{item.category}</span>
                                 <span className="text-xs opacity-70">By: {item.author || 'Contributor'}</span>
                               </div>
                               <h3 className="text-lg font-extrabold">{item.title}</h3>
-                              <p className={`text-xs ${darkMode ? 'text-amber-200/80' : 'text-[#78523A]'}`}>{item.description}</p>
+                              <p className={`text-xs ${darkMode ? 'text-amber-200/80' : 'text-[#5C4D42]'}`}>{item.description}</p>
                             </div>
                           </div>
                           <div className="flex sm:flex-row lg:flex-col justify-end gap-2.5 shrink-0">
@@ -5442,11 +5374,11 @@ export default function App() {
                 {adminTab === 'published' && (
                   <div className="space-y-3">
                     {approvedItems.map((item) => (
-                      <div key={item.id} className={`p-4 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
+                      <div key={item.id} className={`p-4 rounded border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
                         <div className="flex items-center gap-3.5">
                           <img src={item.imageUrl || fallbackArtworkForItem(item)} alt={item.title} className="w-16 h-14 rounded-xl object-cover shrink-0" />
                           <div>
-                            <span className="text-xs font-bold text-[#EA580C]">{item.category}</span>
+                            <span className="text-xs font-bold text-[#6B1D1D] dark:text-[#D4B475]">{item.category}</span>
                             <h4 className="font-bold text-sm sm:text-base">{item.title}</h4>
                           </div>
                         </div>
@@ -5463,7 +5395,7 @@ export default function App() {
 
                 {/* Tab 3: 🌍 Global Cross-Browser Sync */}
                 {adminTab === 'sync' && (
-                  <div className={`rounded-3xl p-6 sm:p-8 border space-y-5 ${darkMode ? 'bg-[#18100B] border-emerald-500/30' : 'bg-white border-emerald-600/25'}`}>
+                  <div className={`rounded-md p-6 sm:p-8 border space-y-5 ${darkMode ? 'bg-[#18100B] border-emerald-500/30' : 'bg-white border-emerald-600/25'}`}>
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <h3 className="text-lg font-extrabold text-emerald-500 flex items-center gap-2">
                         <Globe className="w-5 h-5" />
@@ -5473,7 +5405,7 @@ export default function App() {
                         Status: {globalSyncStatus === 'synced' ? `Connected${lastGlobalSyncTime ? ` (${lastGlobalSyncTime})` : ''}` : globalSyncStatus}
                       </span>
                     </div>
-                    <p className={`text-xs leading-relaxed ${darkMode ? 'text-amber-200/80' : 'text-[#78523A]'}`}>
+                    <p className={`text-xs leading-relaxed ${darkMode ? 'text-amber-200/80' : 'text-[#5C4D42]'}`}>
                       Every Admin approval, cover photo update, YouTube video link change, or text edit automatically posts to <code>/api/sync</code> and updates <code>public/sanatan-global-db.json</code> on GitHub, so visitors on any browser or phone immediately see your latest changes.
                     </p>
                     <div className="flex flex-wrap gap-3">
@@ -5498,9 +5430,9 @@ export default function App() {
 
                 {/* Tab 4: SEO & Admin Password */}
                 {adminTab === 'seo' && (
-                  <div className={`rounded-3xl p-6 sm:p-8 border space-y-6 ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
+                  <div className={`rounded-md p-6 sm:p-8 border space-y-6 ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => handleCopyText(SEO_INDEX_HTML_TEMPLATE, 'Copied index.html!')} className="px-3.5 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-bold">Copy index.html</button>
+                      <button onClick={() => handleCopyText(SEO_INDEX_HTML_TEMPLATE, 'Copied index.html!')} className="px-3.5 py-2 rounded-xl bg-[#6B1D1D] text-white text-xs font-bold">Copy index.html</button>
                       <button onClick={() => handleCopyText(generatedSitemapXml, 'Copied sitemap.xml!')} className="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Copy sitemap.xml</button>
                       <button onClick={() => handleCopyText(generatedRobotsTxt, 'Copied robots.txt!')} className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Copy robots.txt</button>
                     </div>
@@ -5512,7 +5444,7 @@ export default function App() {
                         placeholder="Enter new Admin password (min 4 chars)"
                         className={`flex-1 px-4 py-2.5 rounded-xl border text-xs ${darkMode ? 'bg-[#22160F] border-amber-500/30' : 'bg-white border-amber-900/20'}`}
                       />
-                      <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold">Update Password</button>
+                      <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#6B1D1D] text-white text-xs font-bold">Update Password</button>
                     </form>
                   </div>
                 )}
@@ -5524,10 +5456,10 @@ export default function App() {
         {/* About, Contact, Privacy & Disclaimer Views */}
         {['about', 'contact', 'privacy', 'disclaimer'].includes(activeView) && (
           <div className="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <button onClick={() => setActiveView('home')} className="mb-6 px-4 py-2 rounded-xl bg-amber-500/15 text-[#EA580C] text-xs font-bold flex items-center gap-1.5">
+            <button onClick={() => setActiveView('home')} className="mb-6 px-4 py-2 rounded-xl bg-amber-500/15 text-[#6B1D1D] dark:text-[#D4B475] text-xs font-bold flex items-center gap-1.5">
               <ArrowLeft className="w-4 h-4" /> Back to Sacred Library
             </button>
-            <div className={`rounded-3xl p-8 border shadow-lg space-y-4 ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
+            <div className={`rounded-md p-8 border shadow-lg space-y-4 ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
               {activeView === 'about' && (
                 <>
                   <h1 className="text-3xl font-black">About Sanatan Setu Library</h1>
@@ -5541,7 +5473,7 @@ export default function App() {
                     <input type="text" required value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Your Name" className={`w-full px-4 py-3 rounded-xl border text-sm ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-amber-50/40 border-amber-900/15'}`} />
                     <input type="email" required value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder="Your Email" className={`w-full px-4 py-3 rounded-xl border text-sm ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-amber-50/40 border-amber-900/15'}`} />
                     <textarea rows={4} required value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} placeholder="Message..." className={`w-full px-4 py-3 rounded-xl border text-sm ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-amber-50/40 border-amber-900/15'}`} />
-                    <button type="submit" className="px-6 py-3 rounded-xl bg-[#EA580C] text-white text-xs font-bold uppercase">Send Message</button>
+                    <button type="submit" className="px-6 py-3 rounded-xl bg-[#6B1D1D] text-white text-xs font-bold uppercase">Send Message</button>
                   </form>
                 </>
               )}
@@ -5565,9 +5497,9 @@ export default function App() {
       {/* Sacred Item Detail Reader Modal */}
       {selectedItem && (
         <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-6 overflow-y-auto" onClick={handleCloseItem}>
-          <article onClick={(e) => e.stopPropagation()} className={`rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto border shadow-2xl relative ${darkMode ? 'bg-[#160F0A] border-amber-500/30 text-amber-50' : 'bg-[#FFFBEB] border-amber-900/20 text-[#2C1A12]'}`}>
+          <article onClick={(e) => e.stopPropagation()} className={`rounded-md max-w-4xl w-full max-h-[92vh] overflow-y-auto border shadow-2xl relative ${darkMode ? 'bg-[#160F0A] border-amber-500/30 text-amber-50' : 'bg-[#FBF8F1] border-amber-900/20 text-[#1C1917]'}`}>
             <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-              <button type="button" onClick={handleCloseItem} className="px-3.5 py-2 rounded-full bg-black/75 hover:bg-[#EA580C] text-white text-xs font-extrabold flex items-center gap-1.5 border border-white/20 shadow-lg">
+              <button type="button" onClick={handleCloseItem} className="px-3.5 py-2 rounded-full bg-black/75 hover:bg-[#6B1D1D] text-white text-xs font-extrabold flex items-center gap-1.5 border border-white/20 shadow-lg">
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
               </button>
@@ -5581,7 +5513,7 @@ export default function App() {
               <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/35 to-transparent pointer-events-none" />
               <div className="absolute bottom-6 left-6 right-6 z-20 text-white">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="px-3 py-1 rounded-full bg-[#EA580C] text-xs font-bold uppercase">{selectedItem.sanskritBadge || selectedItem.category}</span>
+                  <span className="px-3 py-1 rounded-full bg-[#6B1D1D] text-xs font-bold uppercase">{selectedItem.sanskritBadge || selectedItem.category}</span>
                   <span className="px-3 py-1 rounded-full bg-emerald-600/90 text-xs font-bold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Admin Verified</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">{selectedItem.title}</h1>
@@ -5592,7 +5524,7 @@ export default function App() {
               <div className={`flex flex-wrap items-center justify-between gap-4 border-b pb-4 ${darkMode ? 'border-amber-500/20' : 'border-amber-900/10'}`}>
                 <div className="flex items-center gap-2 flex-wrap">
                   {['English', 'Hindi', 'Sanskrit', 'Odia', 'Tamil', 'Bengali'].map((l) => (
-                    <button key={l} onClick={() => setDetailLang(l)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${detailLang === l ? 'bg-[#EA580C] text-white' : darkMode ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-100 text-[#78523A]'}`}>
+                    <button key={l} onClick={() => setDetailLang(l)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${detailLang === l ? 'bg-[#6B1D1D] text-white' : darkMode ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-100 text-[#5C4D42]'}`}>
                       {l}
                     </button>
                   ))}
@@ -5602,13 +5534,13 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <button onClick={() => handleToggleSpeech(getBodyForLanguage(selectedItem, detailLang), detailLang)} className="px-3 py-2 rounded-xl bg-amber-500/15 text-[#EA580C] text-xs font-bold flex items-center gap-1.5">
+                  <button onClick={() => handleToggleSpeech(getBodyForLanguage(selectedItem, detailLang), detailLang)} className="px-3 py-2 rounded-xl bg-amber-500/15 text-[#6B1D1D] dark:text-[#D4B475] text-xs font-bold flex items-center gap-1.5">
                     {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                     <span>{isSpeaking ? 'Stop Audio' : 'Listen'}</span>
                   </button>
-                  <button onClick={() => setReaderFontSize((p) => (p === 'base' ? 'lg' : p === 'lg' ? 'xl' : 'base'))} className="px-3 py-2 rounded-xl bg-amber-500/15 text-[#EA580C] text-xs font-bold">Aa</button>
+                  <button onClick={() => setReaderFontSize((p) => (p === 'base' ? 'lg' : p === 'lg' ? 'xl' : 'base'))} className="px-3 py-2 rounded-xl bg-amber-500/15 text-[#6B1D1D] dark:text-[#D4B475] text-xs font-bold">Aa</button>
                   <button onClick={() => openSacredPrintablePdf(selectedItem, detailLang)} className="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-bold flex items-center gap-1"><FileText className="w-4 h-4" /> PDF</button>
-                  <button onClick={() => setEditingItem(selectedItem)} className="px-3 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-bold flex items-center gap-1"><Edit3 className="w-4 h-4" /> Edit</button>
+                  <button onClick={() => setEditingItem(selectedItem)} className="px-3 py-2 rounded-xl bg-[#6B1D1D] text-white text-xs font-bold flex items-center gap-1"><Edit3 className="w-4 h-4" /> Edit</button>
                 </div>
               </div>
 
@@ -5617,7 +5549,7 @@ export default function App() {
                 <a
                   href="/"
                   onClick={(e) => { e.preventDefault(); handleCloseItem(); setSelectedCategory('All'); }}
-                  className="hover:text-[#EA580C] hover:underline"
+                  className="hover:text-[#6B1D1D] dark:text-[#D4B475] hover:underline"
                 >
                   Home
                 </a>
@@ -5625,12 +5557,12 @@ export default function App() {
                 <a
                   href={`/category/${encodeURIComponent(selectedItem.category.toLowerCase().replace(/\s+/g, '-'))}`}
                   onClick={(e) => { e.preventDefault(); handleCloseItem(); handleSelectCategory(selectedItem.category, false); }}
-                  className="hover:text-[#EA580C] hover:underline"
+                  className="hover:text-[#6B1D1D] dark:text-[#D4B475] hover:underline"
                 >
                   {selectedItem.category}
                 </a>
                 <span>/</span>
-                <span className="text-[#EA580C] truncate max-w-[260px] sm:max-w-md">{selectedItem.title}</span>
+                <span className="text-[#6B1D1D] dark:text-[#D4B475] truncate max-w-[260px] sm:max-w-md">{selectedItem.title}</span>
               </nav>
 
               <SacredVideoPlayer item={selectedItem} darkMode={darkMode} lang={detailLang} />
@@ -5644,13 +5576,13 @@ export default function App() {
 
               {/* Per-Scripture SEO Frequently Asked Questions */}
               {Array.isArray(selectedItem.faqs) && selectedItem.faqs.length > 0 && (
-                <section className={`mt-8 p-5 rounded-2xl border space-y-3 ${darkMode ? 'bg-[#1F140E] border-amber-500/25' : 'bg-amber-50/80 border-amber-900/15'}`}>
-                  <h2 className="text-lg font-black text-[#EA580C]">Frequently Asked Questions</h2>
+                <section className={`mt-8 p-5 rounded border space-y-3 ${darkMode ? 'bg-[#1F140E] border-amber-500/25' : 'bg-amber-50/80 border-amber-900/15'}`}>
+                  <h2 className="text-lg font-black text-[#6B1D1D] dark:text-[#D4B475]">Frequently Asked Questions</h2>
                   <div className="space-y-3">
                     {selectedItem.faqs.map((faq, idx) => (
                       <div key={idx} className={`p-3.5 rounded-xl border ${darkMode ? 'bg-[#160F0A] border-amber-500/15' : 'bg-white border-amber-900/10'}`}>
                         <h3 className="font-bold text-sm">{faq.q}</h3>
-                        <p className={`text-xs sm:text-sm mt-1 leading-relaxed ${darkMode ? 'text-amber-200/80' : 'text-[#78523A]'}`}>{faq.a}</p>
+                        <p className={`text-xs sm:text-sm mt-1 leading-relaxed ${darkMode ? 'text-amber-200/80' : 'text-[#5C4D42]'}`}>{faq.a}</p>
                       </div>
                     ))}
                   </div>
@@ -5664,7 +5596,7 @@ export default function App() {
                   <a
                     href="/naam-jaap-counter"
                     onClick={(e) => { e.preventDefault(); handleCloseItem(); setActiveView('jaap'); }}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold shadow hover:bg-orange-600 transition-all"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#6B1D1D] text-white text-xs font-bold shadow hover:bg-orange-600 transition-all"
                   >
                     📿 Open 108 Naam Jaap Counter →
                   </a>
@@ -5678,12 +5610,12 @@ export default function App() {
                         key={rel.id}
                         href={`/scripture/${encodeURIComponent(rel.id)}`}
                         onClick={(e) => { e.preventDefault(); handleOpenItem(rel); }}
-                        className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-all hover:border-[#EA580C] ${
-                          darkMode ? 'bg-[#1F140E] border-amber-500/20 text-amber-100' : 'bg-white border-amber-900/10 text-[#2C1A12]'
+                        className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-all hover:border-[#6B1D1D] ${
+                          darkMode ? 'bg-[#1F140E] border-amber-500/20 text-amber-100' : 'bg-white border-amber-900/10 text-[#1C1917]'
                         }`}
                       >
                         <span className="line-clamp-1">{rel.title}</span>
-                        <ChevronRight className="w-4 h-4 text-[#EA580C] shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-[#6B1D1D] dark:text-[#D4B475] shrink-0" />
                       </a>
                     ))}
                 </div>
@@ -5696,16 +5628,16 @@ export default function App() {
       {/* Upload Sacred Knowledge Modal */}
       {isUploadOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className={`rounded-3xl max-w-2xl w-full p-6 sm:p-8 border shadow-2xl relative max-h-[92vh] overflow-y-auto ${darkMode ? 'bg-[#18100B] border-amber-500/30 text-amber-50' : 'bg-[#FFFBEB] border-amber-900/20 text-[#2C1A12]'}`}>
+          <div className={`rounded-md max-w-2xl w-full p-6 sm:p-8 border shadow-2xl relative max-h-[92vh] overflow-y-auto ${darkMode ? 'bg-[#18100B] border-amber-500/30 text-amber-50' : 'bg-[#FBF8F1] border-amber-900/20 text-[#1C1917]'}`}>
             <button onClick={() => setIsUploadOpen(false)} className="absolute top-4 right-4 p-2 rounded-full bg-amber-500/20">
               <X className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#EA580C] uppercase mb-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#6B1D1D] dark:text-[#D4B475] uppercase mb-1">
               <ShieldCheck className="w-4 h-4" />
               <span>Admin-Moderated Submission</span>
             </div>
             <h2 className="text-2xl font-black mb-1">Upload Sacred Content</h2>
-            <p className={`text-xs mb-5 ${darkMode ? 'text-amber-300/75' : 'text-[#78523A]'}`}>
+            <p className={`text-xs mb-5 ${darkMode ? 'text-amber-300/75' : 'text-[#5C4D42]'}`}>
               Any user can upload content. Submissions enter the Admin Pending Approval Queue and appear globally once Admin approves them.
             </p>
             <form onSubmit={handleUploadSubmit} className="space-y-4 text-left">
@@ -5724,7 +5656,7 @@ export default function App() {
               <input type="text" required value={uploadForm.description} onChange={(e) => setUploadForm({ ...uploadForm, description: e.target.value })} placeholder="Short summary *" className={`w-full px-3.5 py-2.5 rounded-xl border text-sm ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-white border-amber-900/20'}`} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input type="text" value={uploadForm.imageUrl.startsWith('data:') ? '' : uploadForm.imageUrl} onChange={(e) => setUploadForm({ ...uploadForm, imageUrl: e.target.value })} placeholder="Cover Image URL (optional)" className={`w-full px-3.5 py-2.5 rounded-xl border text-xs ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-white border-amber-900/20'}`} />
-                <input type="file" accept="image/*" onChange={(e) => handleImageFileChange(e, false)} className="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#EA580C] file:text-white" />
+                <input type="file" accept="image/*" onChange={(e) => handleImageFileChange(e, false)} className="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#6B1D1D] file:text-white" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -5750,7 +5682,7 @@ export default function App() {
               )}
               <div className="pt-3 flex justify-end gap-3">
                 <button type="button" onClick={() => setIsUploadOpen(false)} className="px-5 py-2.5 rounded-xl border border-amber-500/30 text-xs font-bold">Cancel</button>
-                <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold shadow">
+                <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#6B1D1D] text-white text-xs font-bold shadow">
                   {isAdminAuthenticated && uploadForm.publishDirectlyAsAdmin ? 'Approve & Publish Globally' : 'Submit for Admin Approval'}
                 </button>
               </div>
@@ -5762,12 +5694,12 @@ export default function App() {
       {/* Edit Sacred Content Modal */}
       {editingItem && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className={`rounded-3xl max-w-2xl w-full p-6 sm:p-8 border shadow-2xl relative max-h-[92vh] overflow-y-auto ${darkMode ? 'bg-[#18100B] border-amber-500/30 text-amber-50' : 'bg-[#FFFBEB] border-amber-900/20 text-[#2C1A12]'}`}>
+          <div className={`rounded-md max-w-2xl w-full p-6 sm:p-8 border shadow-2xl relative max-h-[92vh] overflow-y-auto ${darkMode ? 'bg-[#18100B] border-amber-500/30 text-amber-50' : 'bg-[#FBF8F1] border-amber-900/20 text-[#1C1917]'}`}>
             <button onClick={() => setEditingItem(null)} className="absolute top-4 right-4 p-2 rounded-full bg-amber-500/20">
               <X className="w-5 h-5" />
             </button>
             <h2 className="text-xl font-black mb-1">Edit Sacred Content &amp; Media</h2>
-            <p className={`text-xs mb-4 ${darkMode ? 'text-amber-300/70' : 'text-[#78523A]'}`}>
+            <p className={`text-xs mb-4 ${darkMode ? 'text-amber-300/70' : 'text-[#5C4D42]'}`}>
               {isAdminAuthenticated
                 ? 'Logged in as Admin: Saving will update this cover image, video, and text globally across ALL browsers.'
                 : 'Visitor Mode: Proposed edits are sent to the Admin Pending Queue until Admin approves them.'}
@@ -5780,9 +5712,9 @@ export default function App() {
                 </select>
               </div>
               <input type="text" required value={editingItem.description} onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })} className={`w-full px-3.5 py-2 rounded-xl border text-sm ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-white border-amber-900/20'}`} />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-2xl border border-amber-500/20 bg-amber-500/5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded border border-amber-500/20 bg-amber-500/5">
                 <input type="text" value={editingItem.imageUrl?.startsWith('data:') ? '' : editingItem.imageUrl || ''} onChange={(e) => setEditingItem({ ...editingItem, imageUrl: e.target.value })} placeholder="Cover Image URL" className={`w-full px-3 py-2 rounded-xl border text-xs ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-white border-amber-900/20'}`} />
-                <input type="file" accept="image/*" onChange={(e) => handleImageFileChange(e, true)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#EA580C] file:text-white" />
+                <input type="file" accept="image/*" onChange={(e) => handleImageFileChange(e, true)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#6B1D1D] file:text-white" />
               </div>
               <div className="space-y-1">
                 <input type="text" value={editingItem.videoUrl || ''} onChange={(e) => setEditingItem({ ...editingItem, videoUrl: e.target.value })} placeholder="YouTube Video Link (e.g. https://youtu.be/...)" className={`w-full px-3.5 py-2 rounded-xl border text-xs ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-white border-amber-900/20'}`} />
@@ -5799,7 +5731,7 @@ export default function App() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setEditingItem(null)} className="px-4 py-2 rounded-xl border border-amber-500/30 text-xs font-bold">Cancel</button>
-                <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold shadow">
+                <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#6B1D1D] text-white text-xs font-bold shadow">
                   {isAdminAuthenticated ? 'Save & Sync Globally' : 'Submit Edit for Admin Approval'}
                 </button>
               </div>
@@ -5808,25 +5740,55 @@ export default function App() {
         </div>
       )}
 
-      {/* Semantic Footer */}
-      <footer role="contentinfo" className="bg-[#1C0F0A] text-amber-100/90 mt-16 border-t border-amber-500/20 py-10 px-4">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-xs">
-          <div className="flex items-center gap-3">
-            <SanatanSetuLogo size={38} />
-            <div>
-              <div className="font-bold text-sm text-white">Sanatan Setu Library</div>
-              <p className="text-amber-300/70">© 2026 Sanatan Setu Library · Authentic Admin-Moderated Vedic Scripture Archive</p>
+      {/* Editorial Footer */}
+      <footer role="contentinfo" className="bg-[#1C1614] text-[#E6DCCB] mt-16 border-t border-[#B08946]/35">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-12 gap-10 text-xs">
+          <div className="md:col-span-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <SanatanSetuLogo size={38} />
+              <div>
+                <div className="font-editorial text-2xl font-semibold text-[#FBF8F1]">Sanatan Setu Library</div>
+                <div className="text-[10px] uppercase tracking-[0.2em] text-[#B08946]">Digital Vedic Heritage Archive</div>
+              </div>
+            </div>
+            <p className="text-[#B5A898] leading-relaxed max-w-sm">
+              Dedicated to preserving, structuring, and sharing authentic Sanatan Dharma scriptures, temple chronicles, and daily devotional tools with clarity and reverence.
+            </p>
+          </div>
+
+          <div className="md:col-span-3 space-y-2.5">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-[#B08946] font-semibold">Core Collections</div>
+            <div className="flex flex-col gap-2 text-[#D8CCBC]">
+              {['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas'].map((c) => (
+                <button key={c} onClick={() => handleSelectCategory(c, false)} className="text-left hover:text-[#E5C98B] transition-colors">
+                  {c}
+                </button>
+              ))}
             </div>
           </div>
-          <div className="flex flex-wrap justify-center gap-4 font-semibold">
-            <button onClick={() => setActiveView('home')} className="hover:text-amber-300">Library</button>
-            <button onClick={() => setActiveView('jaap')} className="hover:text-amber-300">108 Naam Jaap</button>
 
-            <button onClick={() => setActiveView('about')} className="hover:text-amber-300">About Us</button>
-            <button onClick={() => setActiveView('contact')} className="hover:text-amber-300">Contact</button>
-            <button onClick={() => setActiveView('privacy')} className="hover:text-amber-300">Privacy Policy</button>
-            <button onClick={() => setActiveView('disclaimer')} className="hover:text-amber-300">Disclaimer</button>
+          <div className="md:col-span-2 space-y-2.5">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-[#B08946] font-semibold">Practice &amp; Tools</div>
+            <div className="flex flex-col gap-2 text-[#D8CCBC]">
+              <button onClick={() => setActiveView('jaap')} className="text-left hover:text-[#E5C98B] transition-colors">108 Naam Jaap Counter</button>
+              <button onClick={() => handleSelectCategory('Mantras', false)} className="text-left hover:text-[#E5C98B] transition-colors">Vedic Mantras</button>
+              <button onClick={() => handleSelectCategory('Temples', false)} className="text-left hover:text-[#E5C98B] transition-colors">Sacred Temples</button>
+              <button onClick={() => setIsUploadOpen(true)} className="text-left hover:text-[#E5C98B] transition-colors">Contribute Text</button>
+            </div>
           </div>
+
+          <div className="md:col-span-2 space-y-2.5">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-[#B08946] font-semibold">Institution</div>
+            <div className="flex flex-col gap-2 text-[#D8CCBC]">
+              <button onClick={() => setActiveView('about')} className="text-left hover:text-[#E5C98B] transition-colors">About Us</button>
+              <button onClick={() => setActiveView('contact')} className="text-left hover:text-[#E5C98B] transition-colors">Contact &amp; Seva</button>
+              <button onClick={() => setActiveView('privacy')} className="text-left hover:text-[#E5C98B] transition-colors">Privacy Policy</button>
+              <button onClick={() => setActiveView('disclaimer')} className="text-left hover:text-[#E5C98B] transition-colors">Disclaimer</button>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-[#B08946]/20 py-5 px-4 text-center text-[11px] text-[#9C8D7E]">
+          © 2026 Sanatan Setu Library · sanatansetulibrary.com · Preserving Eternal Vedic Wisdom
         </div>
       </footer>
     </div>
