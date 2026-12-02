@@ -2550,26 +2550,186 @@ export function getBodyForLanguage(item, lang = 'English') {
 
 const SEED_IDS_SET = new Set(INITIAL_SACRED_ITEMS.map((i) => String(i.id)));
 
-function scoreApprovedItems(rawQuery, approvedList) {
+// Google-grade Hinglish/Phonetic normalizer & Levenshtein fuzzy matcher
+function normalizeSearchText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/ee/g, 'i')
+    .replace(/oo/g, 'u')
+    .replace(/aa/g, 'a')
+    .replace(/sh/g, 's')
+    .replace(/ph/g, 'f')
+    .replace(/w/g, 'v')
+    .replace(/x/g, 'ks')
+    .replace(/([a-z])\1+/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function editDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  const curr = new Array(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    curr[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= b.length; j++) prev[j] = curr[j];
+  }
+  return prev[b.length];
+}
+
+function extractMatchSnippet(item, tokens) {
+  const desc = String(item.description || '');
+  const descL = desc.toLowerCase();
+  if (tokens.some((t) => descL.includes(t))) return desc;
+  const eng = typeof item.body === 'object' ? String(item.body.English || '') : String(item.body || '');
+  const hin = typeof item.body === 'object' ? String(item.body.Hindi || '') : '';
+  const combined = `${eng}\n${hin}`;
+  const lower = combined.toLowerCase();
+  for (const t of tokens) {
+    const idx = lower.indexOf(t);
+    if (idx !== -1) {
+      const start = Math.max(0, idx - 45);
+      const end = Math.min(combined.length, idx + 115);
+      const raw = combined.slice(start, end).replace(/[#*\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+      return `${start > 0 ? '…' : ''}${raw}${end < combined.length ? '…' : ''}`;
+    }
+  }
+  return desc;
+}
+
+function HighlightSearchText({ text, query }) {
+  const str = String(text || '');
+  const tokens = String(query || '')
+    .trim()
+    .split(/\s+/)
+    .filter((t) => t.length >= 2)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (tokens.length === 0) return <>{str}</>;
+  const regex = new RegExp(`(${tokens.join('|')})`, 'gi');
+  const parts = str.split(regex);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <mark key={i} className="bg-amber-400/35 text-inherit font-extrabold rounded px-0.5">
+            {part}
+          </mark>
+        ) : (
+          <React.Fragment key={i}>{part}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
+
+function scoreApprovedItemsDetailed(rawQuery, approvedList) {
   const q = String(rawQuery || '').trim().toLowerCase();
-  if (!q) return approvedList.slice(0, 6);
+  if (!q) {
+    return {
+      items: approvedList.slice(0, 6).map((item) => ({ item, score: 1, snippet: item.description || '' })),
+      didYouMean: null
+    };
+  }
+  const qNorm = normalizeSearchText(q);
+  const rawTokens = q.split(/\s+/).filter(Boolean);
+  const normTokens = qNorm.split(/\s+/).filter(Boolean);
+
   const scoredItems = [];
   for (const item of approvedList) {
     const titleL = (item.title || '').toLowerCase();
+    const titleNorm = normalizeSearchText(item.title);
+    const titleWords = titleNorm.split(' ').filter(Boolean);
     const catL = (item.category || '').toLowerCase();
+    const catNorm = normalizeSearchText(item.category);
     const descL = (item.description || '').toLowerCase();
     const tagsL = (item.tags || []).join(' ').toLowerCase();
+    const tagsNorm = normalizeSearchText((item.tags || []).join(' '));
+    const bodyPreview = (
+      typeof item.body === 'object'
+        ? `${item.body.English || ''} ${item.body.Hindi || ''} ${item.body.Sanskrit || ''}`
+        : String(item.body || '')
+    ).toLowerCase();
+
     let score = 0;
-    if (titleL === q) score += 150;
-    else if (titleL.startsWith(q)) score += 100;
-    else if (titleL.includes(q)) score += 75;
-    if (tagsL.includes(q)) score += 45;
-    if (catL.includes(q)) score += 35;
-    if (descL.includes(q)) score += 25;
-    if (score > 0) scoredItems.push({ item, score });
+    let matchedTokenCount = 0;
+
+    // 1. Exact / prefix / phrase matches
+    if (titleL === q || titleNorm === qNorm) score += 220;
+    else if (titleL.startsWith(q) || titleNorm.startsWith(qNorm)) score += 140;
+    else if (titleL.includes(q) || titleNorm.includes(qNorm)) score += 105;
+
+    // 2. Multi-word token matching (allows "hanuman meaning", "shiva temple", "gita karma", etc.)
+    for (let i = 0; i < rawTokens.length; i++) {
+      const rt = rawTokens[i];
+      const nt = normTokens[i] || rt;
+      let tokenHit = false;
+
+      if (titleL.includes(rt) || titleNorm.includes(nt)) {
+        score += 48;
+        tokenHit = true;
+      } else if (tagsL.includes(rt) || tagsNorm.includes(nt)) {
+        score += 36;
+        tokenHit = true;
+      } else if (catL.includes(rt) || catNorm.includes(nt)) {
+        score += 30;
+        tokenHit = true;
+      } else if (descL.includes(rt)) {
+        score += 22;
+        tokenHit = true;
+      } else if (rt.length >= 3 && bodyPreview.includes(rt)) {
+        score += 14;
+        tokenHit = true;
+      } else if (nt.length >= 4) {
+        // 3. Fuzzy typo tolerance (e.g. "chalsa" -> "chalisa", "jaganath" -> "jagannath")
+        const maxDist = nt.length >= 7 ? 2 : 1;
+        const fuzzyTitleHit = titleWords.some((w) => w.length >= 4 && editDistance(nt, w) <= maxDist);
+        if (fuzzyTitleHit) {
+          score += 28;
+          tokenHit = true;
+        }
+      }
+
+      if (tokenHit) matchedTokenCount++;
+    }
+
+    // Bonus when ALL typed words match
+    if (rawTokens.length > 1 && matchedTokenCount === rawTokens.length) {
+      score += 65;
+    }
+
+    if (score > 0) {
+      scoredItems.push({
+        item,
+        score,
+        snippet: extractMatchSnippet(item, rawTokens)
+      });
+    }
   }
+
   scoredItems.sort((a, b) => b.score - a.score || (b.item.views || 0) - (a.item.views || 0));
-  return scoredItems.map((s) => s.item);
+
+  // Suggest "Did you mean?" if top match came via fuzzy/phonetic matching rather than exact substring
+  let didYouMean = null;
+  if (scoredItems.length > 0) {
+    const topTitle = scoredItems[0].item.title || '';
+    if (!topTitle.toLowerCase().includes(q) && q.length >= 4 && scoredItems[0].score < 105) {
+      didYouMean = topTitle.split(':')[0].trim();
+    }
+  }
+
+  return { items: scoredItems, didYouMean };
+}
+
+function scoreApprovedItems(rawQuery, approvedList) {
+  return scoreApprovedItemsDetailed(rawQuery, approvedList).items.map((s) => s.item);
 }
 
 export default function App() {
@@ -3038,6 +3198,15 @@ export default function App() {
         e.preventDefault();
         setSelectedItem(null);
         setActiveView('admin');
+        return;
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          e.preventDefault();
+          searchInputRef.current?.focus();
+          setIsSearchFocused(true);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -3434,18 +3603,56 @@ export default function App() {
     });
   }, []);
 
+  const removeRecentSearch = useCallback((term, e) => {
+    e?.stopPropagation();
+    setRecentSearches((prev) => {
+      const updated = prev.filter((t) => t !== term);
+      try { localStorage.setItem('sanatan_recent_searches_v1', JSON.stringify(updated)); } catch {}
+      return updated;
+    });
+  }, []);
+
+  const clearAllRecentSearches = useCallback(() => {
+    setRecentSearches([]);
+    try { localStorage.setItem('sanatan_recent_searches_v1', '[]'); } catch {}
+  }, []);
+
   const googleSearchData = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) {
-      return { isJaapMatch: false, matchedCategories: [], matchedItems: approvedItems.slice(0, 6), totalCount: approvedItems.length };
+      return {
+        isJaapMatch: false,
+        matchedMantra: null,
+        matchedCategories: [],
+        matchedItems: approvedItems.slice(0, 6),
+        detailedMatches: approvedItems.slice(0, 6).map((item) => ({ item, snippet: item.description || '' })),
+        didYouMean: null,
+        totalCount: approvedItems.length
+      };
     }
-    const jaapKeywords = ['jaap', 'jap', 'jamm', 'mala', 'counter', '108', 'chant', 'radha', 'ram naam', 'hare krishna', 'नाम जाप'];
-    const isJaapMatch = jaapKeywords.some((kw) => q.includes(kw));
+    const qNorm = normalizeSearchText(q);
+    const jaapKeywords = ['jaap', 'jap', 'jamm', 'mala', 'counter', '108', 'chant', 'radha', 'ram nam', 'hare krisn', 'नाम जाप'];
+    const isJaapMatch = jaapKeywords.some((kw) => q.includes(kw) || qNorm.includes(kw));
+    const matchedMantra = isJaapMatch
+      ? JAAP_MANTRAS.find((m) => normalizeSearchText(m.name).includes(qNorm) || qNorm.includes(normalizeSearchText(m.name).split(' ')[0])) || JAAP_MANTRAS[0]
+      : null;
+
     const matchedCategories = CATEGORIES.filter(
-      (cat) => cat.name.toLowerCase().includes(q) || cat.sanskrit.toLowerCase().includes(q) || cat.description.toLowerCase().includes(q)
+      (cat) =>
+        cat.name.toLowerCase().includes(q) ||
+        normalizeSearchText(cat.name).includes(qNorm) ||
+        cat.sanskrit.toLowerCase().includes(q)
     );
-    const matchedItems = scoreApprovedItems(q, approvedItems);
-    return { isJaapMatch, matchedCategories, matchedItems, totalCount: matchedItems.length };
+    const { items: detailedMatches, didYouMean } = scoreApprovedItemsDetailed(q, approvedItems);
+    return {
+      isJaapMatch,
+      matchedMantra,
+      matchedCategories,
+      matchedItems: detailedMatches.map((d) => d.item),
+      detailedMatches,
+      didYouMean,
+      totalCount: detailedMatches.length
+    };
   }, [searchQuery, approvedItems]);
 
   const handleVoiceSearch = () => {
@@ -4338,11 +4545,11 @@ export default function App() {
                     </div>
                   </form>
 
-                  {/* Floating Autocomplete Dropdown */}
+                  {/* Google-Grade Floating Autocomplete Dropdown */}
                   {isSearchFocused && (
                     <div
                       onMouseDown={(e) => e.preventDefault()}
-                      className={`absolute left-0 right-0 top-full mt-2 rounded-3xl border-2 border-[#EA580C]/50 shadow-[0_25px_70px_rgba(0,0,0,0.45)] overflow-hidden z-50 max-h-[72vh] overflow-y-auto animate-fade-in-up ${
+                      className={`absolute left-0 right-0 top-full mt-2 rounded-3xl border-2 border-[#EA580C]/50 shadow-[0_25px_70px_rgba(0,0,0,0.45)] overflow-hidden z-50 max-h-[74vh] overflow-y-auto animate-fade-in-up ${
                         darkMode ? 'bg-[#1A100A] text-amber-50' : 'bg-white text-[#2C1A12]'
                       }`}
                     >
@@ -4351,57 +4558,153 @@ export default function App() {
                       }`}>
                         <span>
                           {searchQuery.trim()
-                            ? `🔍 Instant Suggestions (${googleSearchData.totalCount} matches)`
+                            ? `🔍 ${googleSearchData.totalCount} Instant ${googleSearchData.totalCount === 1 ? 'Result' : 'Results'} · Typo & Hinglish Smart Search`
                             : '🔥 Popular Sacred Searches & Instant Page Links'}
                         </span>
                         <button type="button" onClick={() => { dismissKeyboard(); setIsSearchFocused(false); }} className="text-xs font-extrabold text-[#EA580C] hover:underline">
                           Close ✕
                         </button>
                       </div>
-                      <div className="p-3 space-y-2">
+
+                      <div className="p-3 space-y-2.5">
+                        {/* Did You Mean? Auto-Correction Banner */}
+                        {googleSearchData.didYouMean && (
+                          <div className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 ${darkMode ? 'bg-amber-500/10 text-amber-200' : 'bg-amber-50 text-[#78523A]'}`}>
+                            <span>Did you mean:</span>
+                            <button
+                              type="button"
+                              onClick={() => { setSearchQuery(googleSearchData.didYouMean); handleExecuteGoogleSearch(googleSearchData.didYouMean); }}
+                              className="font-extrabold italic text-[#EA580C] hover:underline"
+                            >
+                              {googleSearchData.didYouMean}
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Instant Tool Knowledge Card for 108 Naam Jaap / Mantras */}
+                        {googleSearchData.isJaapMatch && (
+                          <div
+                            onClick={() => {
+                              dismissKeyboard();
+                              setIsSearchFocused(false);
+                              if (googleSearchData.matchedMantra) {
+                                setIsCustomMantra(false);
+                                setSelectedMantraId(googleSearchData.matchedMantra.id);
+                              }
+                              setActiveView('jaap');
+                            }}
+                            className="p-3.5 rounded-2xl cursor-pointer bg-gradient-to-r from-[#EA580C] to-amber-600 text-white flex items-center justify-between gap-3 shadow-md hover:brightness-105 transition-all"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">⚡ Instant Tool · 108-Bead Digital Mala</div>
+                              <div className="font-black text-sm sm:text-base truncate">
+                                {googleSearchData.matchedMantra ? `${googleSearchData.matchedMantra.name} Counter` : '108-Bead Naam Jaap Counter'}
+                              </div>
+                              <div className="text-xs text-amber-100/90 truncate">
+                                {googleSearchData.matchedMantra?.sanskrit || 'Chant with 528Hz chime & Sankalpa streak'}
+                              </div>
+                            </div>
+                            <span className="px-3.5 py-2 rounded-xl bg-white text-[#EA580C] text-xs font-black shrink-0 shadow">Launch →</span>
+                          </div>
+                        )}
+
+                        {/* Matched Category Chips */}
+                        {googleSearchData.matchedCategories.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 px-1">
+                            {googleSearchData.matchedCategories.slice(0, 4).map((cat) => (
+                              <button
+                                key={cat.id}
+                                type="button"
+                                onClick={() => { dismissKeyboard(); setIsSearchFocused(false); handleSelectCategory(cat.id, false); }}
+                                className={`px-3 py-1 rounded-full text-xs font-bold border transition-all hover:bg-[#EA580C] hover:text-white ${
+                                  darkMode ? 'bg-[#251810] border-amber-500/30 text-amber-200' : 'bg-amber-50 border-amber-900/15 text-[#9A3412]'
+                                }`}
+                              >
+                                📂 {cat.name} ({cat.sanskrit})
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Recent Searches with individual × remove & Clear All */}
                         {!searchQuery.trim() && recentSearches.length > 0 && (
-                          <div className="px-2 pb-2 border-b border-amber-500/15">
-                            <div className="text-[11px] font-bold text-[#EA580C] mb-2">Recent &amp; Trending Searches:</div>
+                          <div className="px-2 pb-2.5 border-b border-amber-500/15">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-[11px] font-bold text-[#EA580C]">Recent &amp; Trending Searches:</span>
+                              <button type="button" onClick={clearAllRecentSearches} className="text-[11px] font-semibold opacity-70 hover:opacity-100 hover:text-[#EA580C]">
+                                Clear all
+                              </button>
+                            </div>
                             <div className="flex flex-wrap gap-2">
                               {recentSearches.map((term) => (
-                                <button
+                                <div
                                   key={term}
-                                  type="button"
-                                  onClick={() => { setSearchQuery(term); handleExecuteGoogleSearch(term); }}
-                                  className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 border transition-all hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white ${
+                                  className={`inline-flex items-center rounded-full text-xs font-bold border transition-all ${
                                     darkMode ? 'bg-[#251810] border-amber-500/25 text-amber-200' : 'bg-amber-50/90 border-amber-900/15 text-[#2C1A12]'
                                   }`}
                                 >
-                                  <Search className="w-3 h-3" />
-                                  <span>{term}</span>
-                                </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setSearchQuery(term); handleExecuteGoogleSearch(term); }}
+                                    className="pl-3 pr-1.5 py-1.5 flex items-center gap-1.5 hover:text-[#EA580C]"
+                                  >
+                                    <Search className="w-3 h-3 opacity-70" />
+                                    <span className="max-w-[220px] truncate">{term}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label={`Remove ${term}`}
+                                    onClick={(e) => removeRecentSearch(term, e)}
+                                    className="pr-2.5 pl-1 py-1.5 opacity-55 hover:opacity-100 hover:text-red-500"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
                               ))}
                             </div>
                           </div>
                         )}
-                        {googleSearchData.matchedItems.slice(0, 6).map((it, idx) => (
-                          <div
-                            key={it.id}
-                            onClick={() => { saveRecentSearch(it.title); handleOpenItem(it); }}
-                            className={`p-3 rounded-2xl cursor-pointer flex items-center justify-between gap-3 transition-all ${
-                              idx === activeSuggestionIdx ? 'bg-[#EA580C]/20 border border-[#EA580C]' : darkMode ? 'hover:bg-amber-500/10' : 'hover:bg-amber-50'
-                            }`}
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <img
-                                src={cleanExternalUrl(it.imageUrl) || fallbackArtworkForItem(it)}
-                                alt={it.title}
-                                onError={(e) => { e.target.onerror = null; e.target.src = fallbackArtworkForItem(it); }}
-                                className="w-12 h-12 rounded-xl object-cover shrink-0 border border-amber-500/30 bg-[#1C0F0A]"
-                              />
-                              <div className="min-w-0">
-                                <div className="font-bold text-sm truncate">{it.title}</div>
-                                <p className={`text-xs line-clamp-1 mt-0.5 ${darkMode ? 'text-amber-200/70' : 'text-[#78523A]'}`}>{it.description}</p>
+
+                        {/* Ranked Results with Highlighted Title + Context Snippet */}
+                        {googleSearchData.detailedMatches.length > 0 ? (
+                          googleSearchData.detailedMatches.slice(0, 7).map(({ item: it, snippet }, idx) => (
+                            <div
+                              key={it.id}
+                              onClick={() => { saveRecentSearch(it.title); handleOpenItem(it); }}
+                              className={`p-3 rounded-2xl cursor-pointer flex items-center justify-between gap-3 transition-all ${
+                                idx === activeSuggestionIdx ? 'bg-[#EA580C]/20 border border-[#EA580C]' : darkMode ? 'hover:bg-amber-500/10' : 'hover:bg-amber-50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <img
+                                  src={cleanExternalUrl(it.imageUrl) || fallbackArtworkForItem(it)}
+                                  alt={it.title}
+                                  onError={(e) => { e.target.onerror = null; e.target.src = fallbackArtworkForItem(it); }}
+                                  className="w-12 h-12 rounded-xl object-cover shrink-0 border border-amber-500/30 bg-[#1C0F0A]"
+                                />
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[#EA580C]/15 text-[#EA580C] shrink-0">
+                                      {it.category}
+                                    </span>
+                                    <div className="font-bold text-sm truncate">
+                                      <HighlightSearchText text={it.title} query={searchQuery} />
+                                    </div>
+                                  </div>
+                                  <p className={`text-xs line-clamp-1 mt-0.5 ${darkMode ? 'text-amber-200/70' : 'text-[#78523A]'}`}>
+                                    <HighlightSearchText text={snippet || it.description} query={searchQuery} />
+                                  </p>
+                                </div>
                               </div>
+                              <span className="px-3 py-1.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold shrink-0">Open ↗</span>
                             </div>
-                            <span className="px-3 py-1.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold shrink-0">Open ↗</span>
+                          ))
+                        ) : (
+                          <div className="p-5 text-center space-y-2">
+                            <p className="text-sm font-bold">No exact match for &ldquo;{searchQuery}&rdquo;</p>
+                            <p className="text-xs opacity-75">Try searching by deity, mantra, temple, or category (e.g., Hanuman Chalisa, Shiva, Gita, Jagannath Puri).</p>
                           </div>
-                        ))}
+                        )}
                       </div>
                     </div>
                   )}
