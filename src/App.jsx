@@ -5,7 +5,7 @@ import {
   ArrowLeft, X, Flame, Award, Clock, Sun, Moon,
   ShieldCheck, CheckCircle2, XCircle, Edit3, Trash2,
   Share2, Copy, Globe, Lock, Unlock, Plus, ChevronRight,
-  Check, AlertCircle, FileText
+  Check, AlertCircle, FileText, Menu
 } from 'lucide-react';
 import { FULL_SACRED_CONTENT_MAP } from './data/sacredContent';
 import './heritage.css';
@@ -2740,6 +2740,7 @@ export default function App() {
 
   // 2. Navigation & View State
   const [activeView, setActiveView] = useState('home');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [detailLang, setDetailLang] = useState('English');
   const [readerFontSize, setReaderFontSize] = useState('base');
@@ -4235,14 +4236,14 @@ export default function App() {
         </div>
       )}
 
-      {/* Dignified Archival Top Invocation Strip */}
-      <div className="bg-[#4A1215] text-[#F3E5C8] border-b border-[#B08946]/40 py-2 px-4 text-center text-[11px] sm:text-xs tracking-[0.14em] uppercase font-medium">
+      {/* Dignified Single-Line Archival Invocation Strip */}
+      <div className="bg-[#4A1215] text-[#F3E5C8] border-b border-[#B08946]/40 py-1.5 px-3 text-center text-[10px] sm:text-xs tracking-[0.12em] uppercase font-medium whitespace-nowrap overflow-hidden text-ellipsis">
         <span className="font-devanagari tracking-normal text-[#E5C98B] mr-2">॥ हरिः ॐ तत् सत् ॥</span>
         <span className="hidden sm:inline">Sanatan Setu Digital Heritage Archive · Authentic Scriptures in 27 Languages</span>
-        <span className="sm:hidden">Sanatan Setu Digital Heritage Archive</span>
+        <span className="sm:hidden">Digital Vedic Heritage Archive</span>
       </div>
 
-      {/* Minimal Museum-Grade Sticky Navigation */}
+      {/* Standard Responsive Museum-Grade Sticky Navigation */}
       <header
         role="banner"
         className={`sticky top-0 z-40 backdrop-blur-md border-b transition-colors duration-300 ${
@@ -4251,40 +4252,44 @@ export default function App() {
             : 'bg-[#FBF8F1]/95 border-[#B08946]/30'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        {/* Main Single-Row Bar (Zero Wrapping on Phone or Laptop) */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 flex-nowrap">
+          {/* Brand */}
           <div
-            className="flex items-center gap-3.5 cursor-pointer group"
+            className="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer min-w-0 shrink-0"
             onClick={() => {
               setActiveView('home');
               setSelectedCategory('All');
               setShowBookmarksOnly(false);
+              setIsMobileMenuOpen(false);
             }}
           >
-            <SanatanSetuLogo size={42} />
-            <div>
+            <SanatanSetuLogo size={38} className="sm:w-[42px] sm:h-[42px]" />
+            <div className="min-w-0">
               <div className="flex items-baseline gap-2.5">
-                <span className={`font-editorial text-2xl sm:text-3xl font-semibold tracking-tight ${darkMode ? 'text-[#FBF8F1]' : 'text-[#1C1917]'}`}>
+                <span className={`font-editorial text-2xl sm:text-3xl font-semibold tracking-tight whitespace-nowrap ${darkMode ? 'text-[#FBF8F1]' : 'text-[#1C1917]'}`}>
                   Sanatan Setu
                 </span>
-                <span className="hidden md:inline text-[10px] uppercase tracking-[0.2em] text-[#B08946] font-semibold">
+                <span className="hidden md:inline text-[10px] uppercase tracking-[0.2em] text-[#B08946] font-semibold whitespace-nowrap">
                   Library &amp; Archive
                 </span>
               </div>
-              <p className={`text-[11px] hidden lg:block tracking-wide ${darkMode ? 'text-[#C2B5A3]' : 'text-[#5C4D42]'}`}>
+              <p className={`text-[11px] hidden lg:block tracking-wide whitespace-nowrap ${darkMode ? 'text-[#C2B5A3]' : 'text-[#5C4D42]'}`}>
                 Preserving &amp; Illuminating Eternal Vedic Heritage
               </p>
             </div>
           </div>
 
-          <nav aria-label="Main Navigation" className="flex items-center gap-1 sm:gap-2 flex-wrap justify-end">
+          {/* Desktop Navigation (md and above) */}
+          <nav aria-label="Main Navigation" className="hidden md:flex items-center gap-2 shrink-0">
             <button
               onClick={() => setActiveView('home')}
-              className={`px-3.5 py-2 rounded text-xs sm:text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 ${
+              className={`px-4 py-2 rounded text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                 activeView === 'home'
                   ? 'bg-[#6B1D1D] text-[#FBF8F1]'
                   : darkMode
-                  ? 'text-[#E6DCCB] hover:text-[#D4B475]'
-                  : 'text-[#1C1917] hover:text-[#6B1D1D]'
+                  ? 'text-[#E6DCCB] hover:text-[#D4B475] hover:bg-[#B08946]/10'
+                  : 'text-[#1C1917] hover:text-[#6B1D1D] hover:bg-[#F3ECE0]'
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -4293,43 +4298,157 @@ export default function App() {
 
             <button
               onClick={() => setActiveView('jaap')}
-              className={`px-3.5 py-2 rounded text-xs sm:text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 ${
+              className={`px-4 py-2 rounded text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                 activeView === 'jaap'
                   ? 'bg-[#6B1D1D] text-[#FBF8F1]'
                   : darkMode
-                  ? 'text-[#E6DCCB] hover:text-[#D4B475]'
-                  : 'text-[#1C1917] hover:text-[#6B1D1D]'
+                  ? 'text-[#E6DCCB] hover:text-[#D4B475] hover:bg-[#B08946]/10'
+                  : 'text-[#1C1917] hover:text-[#6B1D1D] hover:bg-[#F3ECE0]'
               }`}
             >
               <Flame className="w-4 h-4 text-[#B08946]" />
-              <span>108 Jaap</span>
+              <span>108 Naam Jaap</span>
             </button>
 
             <button
               onClick={() => setIsUploadOpen(true)}
-              className={`px-3.5 py-2 rounded text-xs sm:text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 border ${
+              className={`px-4 py-2 rounded text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 border whitespace-nowrap ${
                 darkMode
-                  ? 'border-[#B08946]/40 text-[#E5C98B] hover:bg-[#B08946]/15'
-                  : 'border-[#6B1D1D]/25 text-[#6B1D1D] hover:bg-[#6B1D1D]/5'
+                  ? 'border-[#B08946]/45 text-[#E5C98B] hover:bg-[#B08946]/15'
+                  : 'border-[#6B1D1D]/30 text-[#6B1D1D] hover:bg-[#6B1D1D]/5'
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Contribute</span>
+              <span>Contribute</span>
             </button>
+
+            <span className="h-5 w-px bg-[#B08946]/30 mx-1" aria-hidden="true" />
 
             <button
               onClick={() => setDarkMode((prev) => !prev)}
               aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className={`p-2 rounded border transition-colors ${
+              className={`px-3 py-2 rounded border transition-colors flex items-center gap-1.5 text-xs font-semibold ${
                 darkMode
                   ? 'border-[#B08946]/35 text-[#D4B475] hover:bg-[#B08946]/15'
-                  : 'border-[#B08946]/35 text-[#5C4D42] hover:bg-[#F3ECE0]'
+                  : 'border-[#B08946]/40 text-[#5C4D42] hover:bg-[#F3ECE0]'
+              }`}
+            >
+              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              <span className="hidden lg:inline">{darkMode ? 'Light' : 'Dark'}</span>
+            </button>
+          </nav>
+
+          {/* Mobile Controls (Clean, Uncrowded Single Row) */}
+          <div className="flex md:hidden items-center gap-2 shrink-0">
+            <button
+              onClick={() => setDarkMode((prev) => !prev)}
+              aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className={`w-9 h-9 rounded border flex items-center justify-center transition-colors ${
+                darkMode
+                  ? 'border-[#B08946]/35 text-[#D4B475] bg-[#1D1613]'
+                  : 'border-[#B08946]/40 text-[#5C4D42] bg-white'
               }`}
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-          </nav>
+
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
+              className={`w-9 h-9 rounded border flex items-center justify-center transition-colors ${
+                isMobileMenuOpen
+                  ? 'bg-[#6B1D1D] border-[#6B1D1D] text-[#FBF8F1]'
+                  : darkMode
+                  ? 'border-[#B08946]/35 text-[#FBF8F1] bg-[#1D1613]'
+                  : 'border-[#B08946]/40 text-[#1C1917] bg-white'
+              }`}
+            >
+              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
+
+        {/* Standard Mobile Primary 3-Tab Sub-Navigation Strip */}
+        <nav
+          aria-label="Mobile Quick Navigation"
+          className={`grid md:hidden grid-cols-3 border-t text-xs font-semibold ${
+            darkMode
+              ? 'border-[#B08946]/20 bg-[#191310]'
+              : 'border-[#B08946]/25 bg-[#F3ECE0]/70'
+          }`}
+        >
+          <button
+            onClick={() => { setActiveView('home'); setIsMobileMenuOpen(false); }}
+            className={`py-2.5 flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
+              activeView === 'home'
+                ? 'border-[#6B1D1D] dark:border-[#D4B475] text-[#6B1D1D] dark:text-[#D4B475]'
+                : 'border-transparent text-[#5C4D42] dark:text-[#B5A898]'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Archive</span>
+          </button>
+
+          <button
+            onClick={() => { setActiveView('jaap'); setIsMobileMenuOpen(false); }}
+            className={`py-2.5 flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
+              activeView === 'jaap'
+                ? 'border-[#6B1D1D] dark:border-[#D4B475] text-[#6B1D1D] dark:text-[#D4B475]'
+                : 'border-transparent text-[#5C4D42] dark:text-[#B5A898]'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5 text-[#B08946]" />
+            <span>108 Jaap</span>
+          </button>
+
+          <button
+            onClick={() => { setIsUploadOpen(true); setIsMobileMenuOpen(false); }}
+            className="py-2.5 flex items-center justify-center gap-1.5 border-b-2 border-transparent text-[#5C4D42] dark:text-[#B5A898] active:text-[#6B1D1D]"
+          >
+            <Upload className="w-3.5 h-3.5 text-[#B08946]" />
+            <span>Contribute</span>
+          </button>
+        </nav>
+
+        {/* Mobile Slide-Down Editorial Drawer */}
+        {isMobileMenuOpen && (
+          <div
+            className={`md:hidden border-t px-4 py-4 space-y-4 shadow-2xl ${
+              darkMode
+                ? 'bg-[#18120F] border-[#B08946]/30 text-[#FBF8F1]'
+                : 'bg-[#FBF8F1] border-[#B08946]/35 text-[#1C1917]'
+            }`}
+          >
+            <div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-[#B08946] font-semibold mb-2">
+                Core Collections
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs font-medium">
+                {['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas'].map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => { setIsMobileMenuOpen(false); handleSelectCategory(c, false); }}
+                    className={`px-3 py-2.5 rounded border text-left transition-colors ${
+                      darkMode
+                        ? 'border-[#B08946]/25 bg-[#1F1713] hover:border-[#D4B475]'
+                        : 'border-[#B08946]/30 bg-white hover:border-[#6B1D1D]'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="pt-2 border-t border-[#B08946]/20 flex flex-wrap gap-4 text-xs font-medium text-[#5C4D42] dark:text-[#C9BCAE]">
+              <button onClick={() => { setActiveView('about'); setIsMobileMenuOpen(false); }} className="hover:text-[#6B1D1D] dark:hover:text-[#D4B475]">About Us</button>
+              <button onClick={() => { setActiveView('contact'); setIsMobileMenuOpen(false); }} className="hover:text-[#6B1D1D] dark:hover:text-[#D4B475]">Contact &amp; Seva</button>
+              <button onClick={() => { setActiveView('privacy'); setIsMobileMenuOpen(false); }} className="hover:text-[#6B1D1D] dark:hover:text-[#D4B475]">Privacy</button>
+              <button onClick={() => { setActiveView('disclaimer'); setIsMobileMenuOpen(false); }} className="hover:text-[#6B1D1D] dark:hover:text-[#D4B475]">Disclaimer</button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Main Content Area */}
@@ -4420,9 +4539,9 @@ export default function App() {
                               setIsSearchFocused(false);
                             }
                           }}
-                          placeholder="Search scriptures, mantras, temples, or press '/' ..."
+                          placeholder="Search scriptures, mantras, temples..."
                           aria-label="Search sacred scriptures, temples, and mantras"
-                          className={`w-full pl-3 pr-32 py-3.5 bg-transparent focus:outline-none text-sm font-normal ${
+                          className={`w-full pl-3 pr-28 sm:pr-36 py-3.5 bg-transparent focus:outline-none text-sm font-normal ${
                             darkMode ? 'placeholder:text-[#9C8D7E]' : 'placeholder:text-[#786A5E]'
                           }`}
                         />
@@ -4615,25 +4734,85 @@ export default function App() {
                       )}
                     </div>
 
-                    {/* Subtle Editorial Action Links & Archive Stats */}
-                    <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium">
+                    {/* Prominent Heritage Signature Action Buttons */}
+                    <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <button
                         type="button"
                         onClick={() => setActiveView('jaap')}
-                        className="text-[#6B1D1D] dark:text-[#D4B475] font-semibold hover:underline flex items-center gap-1.5"
+                        className="group w-full px-4 py-3.5 rounded bg-[#6B1D1D] hover:bg-[#4A1215] text-[#FBF8F1] border border-[#B08946]/65 shadow-md transition-all flex items-center justify-between gap-3 text-left"
                       >
-                        <Flame className="w-3.5 h-3.5" /> Open 108-Bead Naam Jaap Counter →
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-9 h-9 rounded bg-[#4A1215] border border-[#B08946]/50 flex items-center justify-center shrink-0">
+                            <Flame className="w-4 h-4 text-[#E5C98B]" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold tracking-wide text-[#FBF8F1] truncate">
+                              108-Bead Naam Jaap
+                            </div>
+                            <div className="text-[11px] text-[#E5C98B]/90 truncate">
+                              Digital Mala · Bead {currentCount % 108 === 0 && currentCount > 0 ? 108 : currentCount % 108}/108
+                            </div>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-[#E5C98B] shrink-0 group-hover:translate-x-0.5 transition-transform" />
                       </button>
+
                       <button
                         type="button"
                         onClick={handleRingTempleBell}
-                        className={`${darkMode ? 'text-[#C9BCAE] hover:text-[#D4B475]' : 'text-[#5C4D42] hover:text-[#6B1D1D]'} flex items-center gap-1.5`}
+                        className={`group w-full px-4 py-3.5 rounded border transition-all flex items-center justify-between gap-3 text-left ${
+                          darkMode
+                            ? 'bg-[#1D1613] hover:bg-[#261D19] border-[#B08946]/50 text-[#FBF8F1]'
+                            : 'bg-[#F3ECE0] hover:bg-[#EAE0CF] border-[#B08946]/55 text-[#1C1917]'
+                        }`}
                       >
-                        <Volume2 className="w-3.5 h-3.5" /> Ring Temple Ghanta
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className={`w-9 h-9 rounded border flex items-center justify-center shrink-0 ${
+                            darkMode
+                              ? 'bg-[#2A1F1A] border-[#B08946]/45 text-[#E5C98B]'
+                              : 'bg-[#FBF8F1] border-[#B08946]/45 text-[#6B1D1D]'
+                          }`}>
+                            <Volume2 className="w-4 h-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold tracking-wide truncate">
+                              Ring Temple Ghanta
+                            </div>
+                            <div className={`text-[11px] truncate ${darkMode ? 'text-[#C2B5A3]' : 'text-[#5C4D42]'}`}>
+                              528Hz Sacred Resonance
+                            </div>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-[#B08946] shrink-0 group-hover:translate-x-0.5 transition-transform" />
                       </button>
-                      <span className={`${darkMode ? 'text-[#9C8D7E]' : 'text-[#786A5E]'}`}>
-                        {approvedItems.length} Verified Texts · 12 Traditions · 27 Languages
-                      </span>
+                    </div>
+
+                    {/* Clean Archival Metrics Strip */}
+                    <div className={`pt-4 border-t grid grid-cols-3 gap-3 ${darkMode ? 'border-[#B08946]/20' : 'border-[#B08946]/25'}`}>
+                      <div>
+                        <div className="font-editorial text-2xl sm:text-3xl font-semibold text-[#6B1D1D] dark:text-[#D4B475] leading-none">
+                          {approvedItems.length}
+                        </div>
+                        <div className={`text-[11px] mt-1 tracking-wide ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
+                          Verified Texts
+                        </div>
+                      </div>
+                      <div>
+                        <div className="font-editorial text-2xl sm:text-3xl font-semibold text-[#6B1D1D] dark:text-[#D4B475] leading-none">
+                          12
+                        </div>
+                        <div className={`text-[11px] mt-1 tracking-wide ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
+                          Traditions
+                        </div>
+                      </div>
+                      <div>
+                        <div className="font-editorial text-2xl sm:text-3xl font-semibold text-[#6B1D1D] dark:text-[#D4B475] leading-none">
+                          27
+                        </div>
+                        <div className={`text-[11px] mt-1 tracking-wide ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
+                          Languages
+                        </div>
+                      </div>
                     </div>
                   </div>
 
