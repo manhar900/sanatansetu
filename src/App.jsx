@@ -4426,7 +4426,7 @@ export default function App() {
                 Core Collections
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs font-medium">
-                {['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas'].map((c) => (
+                {['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas', 'Mantras', 'Temples'].map((c) => (
                   <button
                     key={c}
                     onClick={() => { setIsMobileMenuOpen(false); handleSelectCategory(c, false); }}
@@ -4897,10 +4897,10 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                {CATEGORIES.filter((c) => ['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas'].includes(c.id)).map((cat, idx) => {
+                {CATEGORIES.filter((c) => ['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas', 'Mantras', 'Temples'].includes(c.id)).map((cat, idx) => {
                   const catItems = approvedItems.filter((i) => i.category === cat.id);
-                  const isLead = idx === 0;
-                  const colClass = isLead ? 'md:col-span-6' : idx < 3 ? 'md:col-span-3' : 'md:col-span-4';
+                  const isLead = idx === 0 || idx >= 6;
+                  const colClass = idx === 0 ? 'md:col-span-6' : idx < 3 ? 'md:col-span-3' : idx < 6 ? 'md:col-span-4' : 'md:col-span-6';
                   return (
                     <div
                       key={cat.id}
