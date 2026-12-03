@@ -2752,6 +2752,7 @@ export default function App() {
   // Global Sync Status State
   const [globalSyncStatus, setGlobalSyncStatus] = useState('idle'); // 'idle' | 'syncing' | 'synced' | 'offline'
   const [lastGlobalSyncTime, setLastGlobalSyncTime] = useState('');
+  const [lastSyncError, setLastSyncError] = useState('');
   const [deletedIds, setDeletedIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('sanatan_setu_deleted_ids_v1') || '[]');
@@ -2932,29 +2933,71 @@ export default function App() {
     };
   }, []);
 
-  // Push Admin-approved state to /api/sync so ALL browsers & devices worldwide see it immediately
+  // Push Admin-approved state to /api/sync in safe < 1.8 MB chunks so 170+ items never hit Vercel's 4.5 MB limit
   const pushGlobalSnapshot = useCallback(async (nextItems, nextDeletedIds = deletedIds) => {
     if (typeof fetch === 'undefined') return false;
     setGlobalSyncStatus('syncing');
+    setLastSyncError('');
     try {
       const payload = buildCompactGlobalPayload(nextItems, nextDeletedIds);
-      const res = await fetch('/api/sync', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-passcode': (customAdminPasscode || DEFAULT_ADMIN_PASSCODE).trim()
-        },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        setGlobalSyncStatus('synced');
-        setLastGlobalSyncTime(new Date().toLocaleTimeString());
-        return true;
-      } else {
-        setGlobalSyncStatus('offline');
-        return false;
+      const allCompact = payload.items || [];
+      const MAX_CHUNK_BYTES = 1800000; // ~1.8 MB safe ceiling under Vercel 4.5 MB limit
+
+      // Split items into size-safe batches
+      const chunks = [];
+      let currentChunk = [];
+      let currentSize = 0;
+      for (const it of allCompact) {
+        const itemSize = JSON.stringify(it).length;
+        if (currentChunk.length > 0 && currentSize + itemSize > MAX_CHUNK_BYTES) {
+          chunks.push(currentChunk);
+          currentChunk = [];
+          currentSize = 0;
+        }
+        currentChunk.push(it);
+        currentSize += itemSize;
       }
+      if (currentChunk.length > 0 || chunks.length === 0) {
+        chunks.push(currentChunk);
+      }
+
+      const headers = {
+        'Content-Type': 'application/json',
+        'x-admin-passcode': (customAdminPasscode || DEFAULT_ADMIN_PASSCODE).trim()
+      };
+
+      for (let i = 0; i < chunks.length; i++) {
+        const res = await fetch('/api/sync', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            mode: 'batch',
+            batchIndex: i,
+            totalBatches: chunks.length,
+            resetBeforeMerge: i === 0,
+            items: chunks[i],
+            deletedIds: payload.deletedIds
+          })
+        });
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.error) errMsg = `${res.status}: ${errJson.error}`;
+          } catch (e) {
+            if (res.status === 413) errMsg = '413 Payload Too Large (single item has a very large image/PDF)';
+          }
+          setLastSyncError(errMsg);
+          setGlobalSyncStatus('offline');
+          return false;
+        }
+      }
+
+      setGlobalSyncStatus('synced');
+      setLastGlobalSyncTime(new Date().toLocaleTimeString());
+      return true;
     } catch (e) {
+      setLastSyncError(e?.message || 'Network error reaching /api/sync');
       setGlobalSyncStatus('offline');
       return false;
     }
@@ -5612,7 +5655,7 @@ export default function App() {
                       <button
                         onClick={async () => {
                           const ok = await pushGlobalSnapshot(items);
-                          showToast(ok ? '🚀 All current edits & uploads pushed globally!' : 'Sync failed — check GITHUB_TOKEN & ADMIN_PASSWORD in Vercel.');
+                          showToast(ok ? '🚀 All current edits & uploads pushed globally!' : `Sync failed: ${lastSyncError || 'Check Vercel logs / GITHUB_TOKEN'}`);
                         }}
                         className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
                       >

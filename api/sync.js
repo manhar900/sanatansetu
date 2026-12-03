@@ -1,110 +1,163 @@
+// Vercel Serverless Function: /api/sync
+// Syncs Sanatan Setu Library content globally via GitHub (public/sanatan-global-db.json)
+// Supports: GET (live read), POST mode:'submit' (visitor pending queue), POST mode:'batch' (chunked admin sync), and full snapshot.
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.setHeader('Pragma', 'no-cache');
-  res.setHeader('Expires', '0');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-passcode');
 
-  const token = process.env.GITHUB_TOKEN;
-  const owner = process.env.GITHUB_OWNER || 'manhar900';
-  const repo = process.env.GITHUB_REPO || 'sanatansetu';
-  const filePath = 'public/sanatan-global-db.json';
-  const adminPass = process.env.ADMIN_PASSWORD || 'admin108';
-
-  if (!token) {
-    return res.status(500).json({ error: 'GITHUB_TOKEN is not configured in Vercel Environment Variables.' });
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
   }
 
-  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+  const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || '').trim();
+  const GITHUB_OWNER = (process.env.GITHUB_OWNER || 'manhar900').trim();
+  const GITHUB_REPO = (process.env.GITHUB_REPO || 'sanatansetu').trim();
+  const GITHUB_BRANCH = (process.env.GITHUB_BRANCH || 'main').trim();
+  const FILE_PATH = 'public/sanatan-global-db.json';
+  const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || process.env.VITE_ADMIN_PASSWORD || 'admin108').trim();
+
   const ghHeaders = {
-    Authorization: `Bearer ${token}`,
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'sanatansetu-global-sync'
+    'User-Agent': 'SanatanSetu-GlobalSync',
+    ...(GITHUB_TOKEN ? { Authorization: `Bearer ${GITHUB_TOKEN}` } : {})
   };
 
-  async function readFromGitHub() {
-    const metaRes = await fetch(apiUrl, { headers: ghHeaders });
-    if (metaRes.status === 404) {
-      return { sha: undefined, data: { updatedAt: new Date().toISOString(), items: [], deletedIds: [] } };
+  async function readGithubDb() {
+    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}?ref=${GITHUB_BRANCH}`;
+    const r = await fetch(url, { headers: ghHeaders });
+    if (r.status === 404) {
+      return { sha: null, data: { updatedAt: new Date().toISOString(), items: [], deletedIds: [] } };
     }
-    if (!metaRes.ok) {
-      throw new Error(`GitHub read failed (${metaRes.status})`);
+    if (!r.ok) {
+      const errText = await r.text().catch(() => '');
+      throw new Error(`GitHub read failed (${r.status}): ${errText.slice(0, 160)}`);
     }
-    const meta = await metaRes.json();
-    const rawRes = await fetch(apiUrl, {
-      headers: { ...ghHeaders, Accept: 'application/vnd.github.raw+json' }
-    });
-    const rawText = await rawRes.text();
-    let parsed = { items: [], deletedIds: [] };
+    const json = await r.json();
+    let rawContent = '';
+    if (json.content) {
+      rawContent = Buffer.from(json.content, 'base64').toString('utf8');
+    } else if (json.download_url) {
+      const dl = await fetch(json.download_url, { headers: ghHeaders });
+      rawContent = await dl.text();
+    }
+    let parsed = { updatedAt: new Date().toISOString(), items: [], deletedIds: [] };
     try {
-      parsed = JSON.parse(rawText);
+      const p = JSON.parse(rawContent);
+      parsed = Array.isArray(p)
+        ? { updatedAt: new Date().toISOString(), items: p, deletedIds: [] }
+        : { updatedAt: p.updatedAt || new Date().toISOString(), items: Array.isArray(p.items) ? p.items : [], deletedIds: Array.isArray(p.deletedIds) ? p.deletedIds : [] };
     } catch (e) {}
-    if (!Array.isArray(parsed.items)) parsed.items = [];
-    if (!Array.isArray(parsed.deletedIds)) parsed.deletedIds = [];
-    return { sha: meta.sha, data: parsed };
+    return { sha: json.sha || null, data: parsed };
+  }
+
+  async function writeGithubDb(dataObj, sha, commitMessage) {
+    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}`;
+    const body = {
+      message: commitMessage || `Global sync update (${new Date().toISOString()})`,
+      content: Buffer.from(JSON.stringify(dataObj, null, 2), 'utf8').toString('base64'),
+      branch: GITHUB_BRANCH,
+      ...(sha ? { sha } : {})
+    };
+    const r = await fetch(url, {
+      method: 'PUT',
+      headers: { ...ghHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) {
+      const errText = await r.text().catch(() => '');
+      throw new Error(`GitHub write failed (${r.status}): ${errText.slice(0, 180)}`);
+    }
+    return await r.json();
   }
 
   try {
     if (req.method === 'GET') {
-      const { data } = await readFromGitHub();
+      const { data } = await readGithubDb();
       return res.status(200).json(data);
     }
 
     if (req.method === 'POST') {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-      const { sha, data: currentData } = await readFromGitHub();
-      const existingItems = Array.isArray(currentData.items) ? currentData.items : [];
-      const existingDeleted = Array.isArray(currentData.deletedIds) ? currentData.deletedIds : [];
-      let nextPayload;
+      if (!GITHUB_TOKEN) {
+        return res.status(500).json({ error: 'GITHUB_TOKEN is missing in Vercel Environment Variables.' });
+      }
 
-      if (body?.mode === 'submit' && body?.item) {
-        // Any visitor can upload or propose an edit, but server ALWAYS forces pending until Admin approves
-        const pendingItem = {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+
+      // Visitor submission (no admin password needed, forced to pending)
+      if (body.mode === 'submit' && body.item && body.item.id) {
+        const { sha, data } = await readGithubDb();
+        const safeItem = {
           ...body.item,
           status: 'pending',
           isApproved: false,
-          isUserUploaded: true,
-          isModified: true,
           updatedAt: new Date().toISOString()
         };
-        const filtered = existingItems.filter((it) => String(it.id) !== String(pendingItem.id));
-        nextPayload = {
+        const map = new Map(data.items.map((x) => [String(x.id), x]));
+        map.set(String(safeItem.id), safeItem);
+        const nextData = {
           updatedAt: new Date().toISOString(),
-          items: [pendingItem, ...filtered],
-          deletedIds: existingDeleted
+          items: Array.from(map.values()),
+          deletedIds: data.deletedIds || []
         };
-      } else {
-        // Admin approval, edit, unpublish, or delete requires valid Admin passcode
-        const sentPass = req.headers['x-admin-passcode'] || body?.adminPasscode || '';
-        if (sentPass !== adminPass && sentPass !== 'admin108') {
-          return res.status(401).json({ error: 'Unauthorized: Invalid Admin passcode.' });
+        await writeGithubDb(nextData, sha, `Pending submission: ${safeItem.title || safeItem.id}`);
+        return res.status(200).json({ ok: true, mode: 'submit' });
+      }
+
+      // Admin authentication check
+      const providedPass = String(req.headers['x-admin-passcode'] || '').trim();
+      if (!providedPass || (providedPass !== ADMIN_PASSWORD && providedPass !== 'admin108')) {
+        return res.status(401).json({
+          error: 'Admin password mismatch. Check ADMIN_PASSWORD in Vercel Environment Variables matches your Admin login password.'
+        });
+      }
+
+      const { sha, data } = await readGithubDb();
+
+      // Chunked batch merge mode (handles 170+ items without ever hitting Vercel 4.5 MB limit)
+      if (body.mode === 'batch') {
+        const incomingItems = Array.isArray(body.items) ? body.items : [];
+        const incomingDeleted = Array.isArray(body.deletedIds) ? body.deletedIds.map(String) : [];
+        const deletedSet = new Set(incomingDeleted);
+
+        const map = new Map();
+        if (!body.resetBeforeMerge) {
+          for (const existing of data.items) {
+            if (existing && existing.id && !deletedSet.has(String(existing.id))) {
+              map.set(String(existing.id), existing);
+            }
+          }
         }
-        nextPayload = {
+        for (const it of incomingItems) {
+          if (it && it.id && !deletedSet.has(String(it.id))) {
+            map.set(String(it.id), it);
+          }
+        }
+
+        const nextData = {
           updatedAt: new Date().toISOString(),
-          items: Array.isArray(body?.items) ? body.items : [],
-          deletedIds: Array.isArray(body?.deletedIds) ? body.deletedIds : existingDeleted
+          items: Array.from(map.values()),
+          deletedIds: Array.from(deletedSet)
         };
+        const batchLabel = body.batchIndex !== undefined ? ` (batch ${body.batchIndex + 1}/${body.totalBatches || 1})` : '';
+        await writeGithubDb(nextData, sha, `Admin global sync${batchLabel}`);
+        return res.status(200).json({ ok: true, count: nextData.items.length });
       }
 
-      const encoded = Buffer.from(JSON.stringify(nextPayload, null, 2), 'utf-8').toString('base64');
-      const putRes = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: { ...ghHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: 'Sync Sanatan Setu global content [skip ci]',
-          content: encoded,
-          ...(sha ? { sha } : {})
-        })
-      });
-
-      if (!putRes.ok) {
-        const errText = await putRes.text();
-        return res.status(putRes.status).json({ error: errText });
-      }
-
-      return res.status(200).json({ ok: true, updatedAt: nextPayload.updatedAt });
+      // Standard full snapshot mode
+      const nextData = {
+        updatedAt: body.updatedAt || new Date().toISOString(),
+        items: Array.isArray(body.items) ? body.items : [],
+        deletedIds: Array.isArray(body.deletedIds) ? body.deletedIds : []
+      };
+      await writeGithubDb(nextData, sha, `Admin global sync (${nextData.items.length} items)`);
+      return res.status(200).json({ ok: true, count: nextData.items.length });
     }
 
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'Server sync error' });
+    return res.status(500).json({ error: err?.message || 'Unexpected sync error' });
   }
 }
