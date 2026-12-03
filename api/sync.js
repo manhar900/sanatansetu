@@ -1,6 +1,6 @@
 // Vercel Serverless Function: /api/sync
 // Syncs Sanatan Setu Library content globally via GitHub (public/sanatan-global-db.json)
-// Supports: GET (live read), POST mode:'submit' (visitor pending queue), POST mode:'batch' (chunked admin sync), and full snapshot.
+// Uses GitHub Git Blobs API (uncached) so files > 1 MB and multi-batch syncs never read stale CDN data.
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   };
 
   async function readGithubDb() {
-    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}?ref=${GITHUB_BRANCH}`;
+    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}?ref=${GITHUB_BRANCH}&t=${Date.now()}`;
     const r = await fetch(url, { headers: ghHeaders });
     if (r.status === 404) {
       return { sha: null, data: { updatedAt: new Date().toISOString(), items: [], deletedIds: [] } };
@@ -37,18 +37,34 @@ export default async function handler(req, res) {
     }
     const json = await r.json();
     let rawContent = '';
-    if (json.content) {
+    if (json.content && json.encoding === 'base64') {
       rawContent = Buffer.from(json.content, 'base64').toString('utf8');
+    } else if (json.git_url) {
+      // Uncached Git Blobs API (handles files > 1 MB without raw.githubusercontent.com 5-min CDN staleness)
+      const blobRes = await fetch(json.git_url, { headers: ghHeaders });
+      if (!blobRes.ok) {
+        const bErr = await blobRes.text().catch(() => '');
+        throw new Error(`GitHub blob read failed (${blobRes.status}): ${bErr.slice(0, 160)}`);
+      }
+      const blobJson = await blobRes.json();
+      if (blobJson.content) {
+        rawContent = Buffer.from(blobJson.content, 'base64').toString('utf8');
+      }
     } else if (json.download_url) {
-      const dl = await fetch(json.download_url, { headers: ghHeaders });
+      const dl = await fetch(`${json.download_url}?t=${Date.now()}`, { headers: ghHeaders });
       rawContent = await dl.text();
     }
+
     let parsed = { updatedAt: new Date().toISOString(), items: [], deletedIds: [] };
     try {
       const p = JSON.parse(rawContent);
       parsed = Array.isArray(p)
         ? { updatedAt: new Date().toISOString(), items: p, deletedIds: [] }
-        : { updatedAt: p.updatedAt || new Date().toISOString(), items: Array.isArray(p.items) ? p.items : [], deletedIds: Array.isArray(p.deletedIds) ? p.deletedIds : [] };
+        : {
+            updatedAt: p.updatedAt || new Date().toISOString(),
+            items: Array.isArray(p.items) ? p.items : [],
+            deletedIds: Array.isArray(p.deletedIds) ? p.deletedIds : []
+          };
     } catch (e) {}
     return { sha: json.sha || null, data: parsed };
   }
@@ -116,7 +132,20 @@ export default async function handler(req, res) {
 
       const { sha, data } = await readGithubDb();
 
-      // Chunked batch merge mode (handles 170+ items without ever hitting Vercel 4.5 MB limit)
+      // Fast single-item Admin upsert (for editing 1 image/text without re-uploading 5 MB)
+      if (body.mode === 'upsert' && body.item && body.item.id) {
+        const map = new Map(data.items.filter((x) => x && x.id).map((x) => [String(x.id), x]));
+        map.set(String(body.item.id), body.item);
+        const nextData = {
+          updatedAt: new Date().toISOString(),
+          items: Array.from(map.values()),
+          deletedIds: Array.isArray(body.deletedIds) ? body.deletedIds : (data.deletedIds || [])
+        };
+        await writeGithubDb(nextData, sha, `Admin update: ${body.item.title || body.item.id}`);
+        return res.status(200).json({ ok: true, count: nextData.items.length });
+      }
+
+      // Chunked batch merge mode (uses uncached Git Blobs API so every batch preserves prior batches!)
       if (body.mode === 'batch') {
         const incomingItems = Array.isArray(body.items) ? body.items : [];
         const incomingDeleted = Array.isArray(body.deletedIds) ? body.deletedIds.map(String) : [];

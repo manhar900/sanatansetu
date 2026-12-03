@@ -4179,8 +4179,27 @@ export default function App() {
         setSelectedItem(cleanedEdit);
       }
       setEditingItem(null);
-      const ok = await pushGlobalSnapshot(updated);
-      showToast(ok ? 'Admin edits saved & synced globally across ALL browsers!' : 'Admin edits saved locally! Check Vercel env vars for global sync.');
+      let ok = false;
+      try {
+        const { fallbackImageUrl, ...cleanForSync } = cleanedEdit;
+        const upRes = await fetch('/api/sync', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-passcode': (customAdminPasscode || DEFAULT_ADMIN_PASSCODE).trim()
+          },
+          body: JSON.stringify({ mode: 'upsert', item: cleanForSync, deletedIds })
+        });
+        ok = upRes.ok;
+        if (ok) {
+          setGlobalSyncStatus('synced');
+          setLastGlobalSyncTime(new Date().toLocaleTimeString());
+        }
+      } catch (e) {}
+      if (!ok) {
+        ok = await pushGlobalSnapshot(updated);
+      }
+      showToast(ok ? 'Admin edits saved & synced globally across ALL browsers!' : `Saved locally. Sync error: ${lastSyncError || 'Check Vercel'}`);
     } else {
       const proposedEdit = {
         ...editingItem,
