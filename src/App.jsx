@@ -5379,8 +5379,8 @@ export default function App() {
                   <h2 className="text-2xl font-black mt-1">{activeMantra.name}</h2>
                   <p className={`font-serif text-lg mt-2 font-medium px-4 ${darkMode ? 'text-amber-300' : 'text-[#9A3412]'}`}>&ldquo;{activeMantra.sanskrit}&rdquo;</p>
 
-                  <div className="my-6 flex justify-center relative items-center">
-                    <svg viewBox="0 0 340 340" className="w-80 h-80 sm:w-96 sm:h-96 absolute pointer-events-none">
+                  <div className="my-4 mx-auto w-80 h-80 sm:w-96 sm:h-96 flex justify-center relative items-center">
+                    <svg viewBox="0 0 340 340" className="w-full h-full absolute inset-0 pointer-events-none">
                       <circle cx="170" cy="170" r="154" fill="none" stroke="#f59e0b" strokeOpacity="0.25" strokeWidth="2" strokeDasharray="4 6" />
                       {Array.from({ length: 27 }).map((_, idx) => {
                         const angle = (idx / 27) * 2 * Math.PI - Math.PI / 2;
