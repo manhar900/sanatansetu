@@ -2203,8 +2203,8 @@ export const StructuredScriptureBody = ({ text, darkMode, fontSize = 'base' }) =
             elements.push(
               <h2
                 key={`${bIdx}-${lIdx}-h2`}
-                className={`text-lg sm:text-xl font-black pt-3 pb-1 border-b ${
-                  darkMode ? 'text-amber-300 border-amber-500/20' : 'text-[#9A3412] border-amber-900/15'
+                className={`font-editorial text-2xl sm:text-3xl font-semibold pt-4 pb-1.5 border-b ${
+                  darkMode ? 'text-[#E5C98B] border-[#B08946]/25' : 'text-[#6B1D1D] border-[#B08946]/35'
                 }`}
               >
                 {line.slice(3).trim()}
@@ -2213,7 +2213,7 @@ export const StructuredScriptureBody = ({ text, darkMode, fontSize = 'base' }) =
           } else if (line.startsWith('### ')) {
             flushList(`${bIdx}-${lIdx}`);
             elements.push(
-              <h3 key={`${bIdx}-${lIdx}-h3`} className="text-base sm:text-lg font-extrabold text-[#EA580C] pt-2">
+              <h3 key={`${bIdx}-${lIdx}-h3`} className="font-editorial text-xl font-semibold text-[#6B1D1D] dark:text-[#D4B475] pt-2">
                 {line.slice(4).trim()}
               </h3>
             );
@@ -4296,6 +4296,27 @@ export default function App() {
               <span>Archive</span>
             </button>
 
+            {[
+              { id: 'Mantras', label: 'Mantras' },
+              { id: 'Temples', label: 'Temples' },
+              { id: 'Festivals', label: 'Festivals' },
+              { id: 'Sant Teachings', label: 'Saints' }
+            ].map((navCat) => (
+              <button
+                key={navCat.id}
+                onClick={() => handleSelectCategory(navCat.id, false)}
+                className={`hidden xl:inline-flex px-3 py-2 rounded text-sm font-medium tracking-wide transition-colors whitespace-nowrap ${
+                  activeView === 'home' && selectedCategory === navCat.id
+                    ? 'text-[#6B1D1D] dark:text-[#D4B475] underline underline-offset-4'
+                    : darkMode
+                    ? 'text-[#E6DCCB] hover:text-[#D4B475]'
+                    : 'text-[#1C1917] hover:text-[#6B1D1D]'
+                }`}
+              >
+                {navCat.label}
+              </button>
+            ))}
+
             <button
               onClick={() => setActiveView('jaap')}
               className={`px-4 py-2 rounded text-sm font-medium tracking-wide transition-colors flex items-center gap-1.5 whitespace-nowrap ${
@@ -4426,7 +4447,7 @@ export default function App() {
                 Core Collections
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs font-medium">
-                {['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas', 'Mantras', 'Temples'].map((c) => (
+                {['Vedas', 'Upanishads', 'Bhagavad Gita', 'Ramayana', 'Mahabharata', 'Puranas', 'Mantras', 'Temples', 'Festivals', 'Sant Teachings'].map((c) => (
                   <button
                     key={c}
                     onClick={() => { setIsMobileMenuOpen(false); handleSelectCategory(c, false); }}
@@ -4794,7 +4815,7 @@ export default function App() {
                           {approvedItems.length}
                         </div>
                         <div className={`text-[11px] mt-1 tracking-wide ${darkMode ? 'text-[#B5A898]' : 'text-[#5C4D42]'}`}>
-                          Verified Texts
+                          Curated Texts
                         </div>
                       </div>
                       <div>
@@ -5692,10 +5713,14 @@ export default function App() {
               <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/35 to-transparent pointer-events-none" />
               <div className="absolute bottom-6 left-6 right-6 z-20 text-white">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="px-3 py-1 rounded-full bg-[#6B1D1D] text-xs font-bold uppercase">{selectedItem.sanskritBadge || selectedItem.category}</span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-600/90 text-xs font-bold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Admin Verified</span>
+                  <span className="px-2.5 py-0.5 bg-[#6B1D1D] border border-[#B08946]/60 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    {selectedItem.sanskritBadge || selectedItem.category}
+                  </span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">{selectedItem.title}</h1>
+                <h1 className="font-editorial text-3xl sm:text-4xl font-semibold leading-tight">{selectedItem.title}</h1>
+                <p className="text-xs text-[#E5C98B] mt-2 tracking-wide">
+                  Source &amp; Tradition: {selectedItem.author || 'Classical Sanatan Dharma Canon'}
+                </p>
               </div>
             </div>
 
