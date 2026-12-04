@@ -2473,20 +2473,85 @@ try {
   if (savedTrans) Object.assign(LIVE_TRANSLATION_CACHE, JSON.parse(savedTrans));
 } catch (e) {}
 
+// Helper: detect if a text string genuinely matches the expected script of a target language
+export function textMatchesExpectedScript(text, lang) {
+  const s = String(text || '').trim();
+  if (!s) return false;
+  const latinCount = (s.match(/[A-Za-z]/g) || []).length;
+  const devanagariCount = (s.match(/[\u0900-\u097F]/g) || []).length;
+  const bengaliCount = (s.match(/[\u0980-\u09FF]/g) || []).length;
+  const gurmukhiCount = (s.match(/[\u0A00-\u0A7F]/g) || []).length;
+  const gujaratiCount = (s.match(/[\u0A80-\u0AFF]/g) || []).length;
+  const odiaCount = (s.match(/[\u0B00-\u0B7F]/g) || []).length;
+  const tamilCount = (s.match(/[\u0B80-\u0BFF]/g) || []).length;
+  const teluguCount = (s.match(/[\u0C00-\u0C7F]/g) || []).length;
+  const kannadaCount = (s.match(/[\u0C80-\u0CFF]/g) || []).length;
+  const malayalamCount = (s.match(/[\u0D00-\u0D7F]/g) || []).length;
+
+  if (lang === 'English') return latinCount > 15 && devanagariCount < latinCount;
+  if (['Hindi', 'Sanskrit', 'Marathi', 'Maithili', 'Nepali'].includes(lang)) return devanagariCount > 10;
+  if (['Bengali', 'Assamese'].includes(lang)) return bengaliCount > 10;
+  if (lang === 'Punjabi') return gurmukhiCount > 10;
+  if (lang === 'Gujarati') return gujaratiCount > 10;
+  if (lang === 'Odia') return odiaCount > 10;
+  if (lang === 'Tamil') return tamilCount > 10;
+  if (lang === 'Telugu') return teluguCount > 10;
+  if (lang === 'Kannada') return kannadaCount > 10;
+  if (lang === 'Malayalam') return malayalamCount > 10;
+  return false;
+}
+
 export async function translateTextToLanguageAsync(sourceText, targetLang) {
   const gtCode = LANGUAGE_GT_CODES[targetLang];
   if (!gtCode || !sourceText || !sourceText.trim()) return null;
   const cacheKey = `${targetLang}::${sourceText.slice(0, 120)}::${sourceText.length}`;
   if (LIVE_TRANSLATION_CACHE[cacheKey]) return LIVE_TRANSLATION_CACHE[cacheKey];
+
+  // 1. Primary: Full-document server-side proxy (/api/translate) — handles any length & zero CORS issues
+  try {
+    const apiRes = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: sourceText, tl: gtCode })
+    });
+    if (apiRes.ok) {
+      const apiData = await apiRes.json();
+      if (apiData?.translatedText && apiData.translatedText.trim()) {
+        LIVE_TRANSLATION_CACHE[cacheKey] = apiData.translatedText.trim();
+        try { localStorage.setItem('sanatan_live_translations_v1', JSON.stringify(LIVE_TRANSLATION_CACHE)); } catch (e) {}
+        return apiData.translatedText.trim();
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback: Direct chunked browser translation (works even in local Vite dev without Vercel functions)
   try {
     const proto = ['htt', 'ps://'].join('');
     const host = ['translate', 'googleapis', 'com'].join('.');
-    const url = `${proto}${host}/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(gtCode)}&dt=t&q=${encodeURIComponent(sourceText.slice(0, 1600))}`;
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const data = await res.json();
-    const fullTranslated = Array.isArray(data?.[0]) ? data[0].map((seg) => seg?.[0] || '').join('') : '';
-    if (fullTranslated && fullTranslated.trim()) {
+    const paragraphs = sourceText.split(/\n\n+/);
+    const chunks = [];
+    let buf = '';
+    for (const p of paragraphs) {
+      if (buf && buf.length + p.length + 2 > 1400) {
+        chunks.push(buf);
+        buf = p.slice(0, 1400);
+      } else {
+        buf = buf ? `${buf}\n\n${p}` : p.slice(0, 1400);
+      }
+    }
+    if (buf) chunks.push(buf);
+
+    const translatedParts = [];
+    for (const chunk of chunks) {
+      const url = `${proto}${host}/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(gtCode)}&dt=t&q=${encodeURIComponent(chunk)}`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const segText = Array.isArray(data?.[0]) ? data[0].map((seg) => seg?.[0] || '').join('') : '';
+      if (segText) translatedParts.push(segText);
+    }
+    const fullTranslated = translatedParts.join('\n\n').trim();
+    if (fullTranslated) {
       LIVE_TRANSLATION_CACHE[cacheKey] = fullTranslated;
       try { localStorage.setItem('sanatan_live_translations_v1', JSON.stringify(LIVE_TRANSLATION_CACHE)); } catch (e) {}
       return fullTranslated;
@@ -3564,32 +3629,45 @@ export default function App() {
     scriptEl.textContent = JSON.stringify(seoMetadata.jsonLd);
   }, [seoMetadata, selectedItem, detailLang]);
 
-  // Live Full-Document Neural Translation Effect
+  // Live Full-Document Neural Translation Effect (Works for ANY single-language upload across all 27 languages)
   const [, setTranslationVersion] = useState(0);
+  const [isTranslatingDoc, setIsTranslatingDoc] = useState(false);
   useEffect(() => {
     const targetItem = selectedItem;
     const targetLang = detailLang;
     if (!targetItem || !targetLang) return;
-    const bodyObj = typeof targetItem.body === 'object' ? targetItem.body : { English: String(targetItem.body || '') };
+    const bodyObj = typeof targetItem.body === 'object' && targetItem.body ? targetItem.body : { English: String(targetItem.body || '') };
     const existing = (bodyObj[targetLang] || '').trim();
     const eng = (bodyObj.English || '').trim();
     const hin = (bodyObj.Hindi || '').trim();
     const san = (bodyObj.Sanskrit || '').trim();
-    const needsNeuralTranslation = !existing || (targetLang !== 'English' && existing === eng && !/[ऀ-ൿ]/.test(existing));
-    if (!needsNeuralTranslation) return;
-    const sourceToTranslate = eng || hin || san || targetItem.description || '';
+
+    // Detect if existing text is missing, a duplicate copy of another language, or in the wrong script
+    const isDuplicateOfEnglish = targetLang !== 'English' && existing && existing === eng;
+    const isDuplicateOfHindi = targetLang !== 'Hindi' && existing && existing === hin;
+    const wrongScriptForTarget = existing && !textMatchesExpectedScript(existing, targetLang) && (
+      ['English', 'Hindi', 'Sanskrit', 'Odia', 'Bengali', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Gujarati', 'Punjabi', 'Marathi', 'Assamese', 'Maithili', 'Nepali'].includes(targetLang)
+    );
+    const needsNeuralTranslation = !existing || isDuplicateOfEnglish || isDuplicateOfHindi || wrongScriptForTarget;
+    if (!needsNeuralTranslation) {
+      setIsTranslatingDoc(false);
+      return;
+    }
+
+    // Pick the richest original source text available in any language
+    const allTexts = Object.values(bodyObj).map((v) => String(v || '').trim()).filter(Boolean);
+    const sourceToTranslate = eng || hin || san || allTexts[0] || targetItem.description || '';
     if (!sourceToTranslate) return;
 
     let cancelled = false;
+    setIsTranslatingDoc(true);
     translateTextToLanguageAsync(sourceToTranslate, targetLang).then((translated) => {
-      if (cancelled || !translated) return;
-      const finalBodyForLang =
-        san && targetLang !== 'Sanskrit' && targetLang !== 'English'
-          ? `${transliterateDevanagariToNativeScript(san, targetLang)}\n\n${translated}`
-          : translated;
+      if (cancelled) return;
+      setIsTranslatingDoc(false);
+      if (!translated) return;
       setSelectedItem((prev) =>
         prev && prev.id === targetItem.id
-          ? { ...prev, body: { ...(typeof prev.body === 'object' ? prev.body : { English: String(prev.body || '') }), [targetLang]: finalBodyForLang } }
+          ? { ...prev, body: { ...(typeof prev.body === 'object' ? prev.body : { English: String(prev.body || '') }), [targetLang]: translated } }
           : prev
       );
       setTranslationVersion((v) => v + 1);
@@ -3996,13 +4074,15 @@ export default function App() {
     const approveNow = isAdminAuthenticated && uploadForm.publishDirectlyAsAdmin;
     const nowIso = new Date().toISOString();
 
-    const bodyMap = {
-      English: uploadForm.bodyEnglish.trim() || primaryBody,
-      Hindi: uploadForm.bodyHindi.trim() || primaryBody,
-      Sanskrit: uploadForm.bodySanskrit.trim() || primaryBody
-    };
+    const bodyMap = {};
+    if (uploadForm.bodyEnglish.trim()) bodyMap.English = uploadForm.bodyEnglish.trim();
+    if (uploadForm.bodyHindi.trim()) bodyMap.Hindi = uploadForm.bodyHindi.trim();
+    if (uploadForm.bodySanskrit.trim()) bodyMap.Sanskrit = uploadForm.bodySanskrit.trim();
     if (uploadForm.extraLang && uploadForm.bodyExtraLang.trim()) {
       bodyMap[uploadForm.extraLang] = uploadForm.bodyExtraLang.trim();
+    }
+    if (Object.keys(bodyMap).length === 0) {
+      bodyMap[uploadForm.language || 'English'] = primaryBody;
     }
 
     const newItem = {
@@ -5832,6 +5912,15 @@ export default function App() {
               </nav>
 
               <SacredVideoPlayer item={selectedItem} darkMode={darkMode} lang={detailLang} />
+
+              {isTranslatingDoc && (
+                <div className={`px-4 py-2.5 rounded border text-xs font-semibold flex items-center gap-2 ${
+                  darkMode ? 'bg-[#1F1713] border-[#B08946]/40 text-[#E5C98B]' : 'bg-[#F3ECE0] border-[#B08946]/45 text-[#6B1D1D]'
+                }`}>
+                  <Globe className="w-4 h-4 animate-spin shrink-0" />
+                  <span>Translating full scripture into {detailLang}…</span>
+                </div>
+              )}
 
               {/* Complete Structured Scripture Content with Real Semantic H2/H3 Headings */}
               <StructuredScriptureBody
