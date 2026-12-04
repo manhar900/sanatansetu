@@ -261,8 +261,14 @@ function buildPageHtml(template, route) {
     };
     headLines.push(`<script type="application/ld+json">${JSON.stringify(faqSchema)}</script>`);
   }
-
-  const seoBody = `<main data-prerendered="true" style="max-width:960px;margin:0 auto;padding:40px 24px;"><h1>${escapeHtml(route.h1)}</h1>${route.bodyHtml}</main>`;
+const seoBody = `<main data-prerendered="true" style="max-width:960px;margin:0 auto;padding:36px 24px;color:#1C1917;font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.65;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+      <img src="/icon-192.png" alt="Sanatan Setu Library" width="44" height="44" style="width:44px;height:44px;border-radius:6px;border:1px solid #B08946;object-fit:cover;" />
+      <strong style="font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:700;color:#6B1D1D;">Sanatan Setu Library</strong>
+    </div>
+    <h1 style="margin:0 0 16px;font-family:'Cormorant Garamond',Georgia,serif;font-size:34px;line-height:1.18;font-weight:600;color:#1C1917;">${escapeHtml(route.h1)}</h1>
+    <div style="color:#5C4D42;font-size:15px;">${route.bodyHtml}</div>
+  </main>`;
 
   return template
     .replace(/<html[^>]*lang="[^"]*"/i, `<html lang="${route.lang || 'en'}"`)
