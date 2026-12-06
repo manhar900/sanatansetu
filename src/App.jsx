@@ -5516,12 +5516,12 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-7 flex flex-col items-center justify-center">
-                <div className={`rounded-md p-8 border shadow-lg w-full text-center relative overflow-hidden ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
+                <div className={`rounded-md p-4 sm:p-8 border shadow-lg w-full text-center relative overflow-hidden ${darkMode ? 'bg-[#18100B] border-amber-500/20' : 'bg-white border-amber-900/10'}`}>
                   <span className="text-xs font-bold text-[#6B1D1D] dark:text-[#D4B475] uppercase tracking-widest">{activeMantra.deity}</span>
                   <h2 className="text-2xl font-black mt-1">{activeMantra.name}</h2>
                   <p className={`font-serif text-lg mt-2 font-medium px-4 ${darkMode ? 'text-amber-300' : 'text-[#9A3412]'}`}>&ldquo;{activeMantra.sanskrit}&rdquo;</p>
 
-                  <div className="my-4 mx-auto w-80 h-80 sm:w-96 sm:h-96 flex justify-center relative items-center">
+                  <div className="my-4 mx-auto w-full max-w-[280px] aspect-square sm:max-w-none sm:w-96 sm:h-96 flex justify-center relative items-center">
                     <svg viewBox="0 0 340 340" className="w-full h-full absolute inset-0 pointer-events-none">
                       <circle cx="170" cy="170" r="154" fill="none" stroke="#f59e0b" strokeOpacity="0.25" strokeWidth="2" strokeDasharray="4 6" />
                       {Array.from({ length: 27 }).map((_, idx) => {
@@ -5538,7 +5538,7 @@ export default function App() {
                     ))}
                     <button
                       onClick={handleIncrementJaap}
-                      className={`w-60 h-60 rounded-full bg-gradient-to-br from-[#6B1D1D] via-[#5A1618] to-[#3B0E10] text-white shadow-2xl flex flex-col items-center justify-center transition-all active:scale-95 border-8 border-amber-300/60 relative z-10 animate-pulse-glow ${pulseEffect ? 'scale-105' : ''}`}
+                      className={`w-48 h-48 sm:w-60 sm:h-60 rounded-full bg-gradient-to-br from-[#6B1D1D] via-[#5A1618] to-[#3B0E10] text-white shadow-2xl flex flex-col items-center justify-center transition-all active:scale-95 border-8 border-amber-300/60 relative z-10 animate-pulse-glow ${pulseEffect ? 'scale-105' : ''}`}
                     >
                       <div className="text-xs font-bold uppercase tracking-widest text-amber-200 mb-1">TAP BEAD TO CHANT</div>
                       <div className="text-5xl sm:text-6xl font-black">{currentCount}</div>
