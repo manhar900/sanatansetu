@@ -1,9 +1,8 @@
 // Vercel Serverless Function: /api/sync
-// Syncs Sanatan Setu Library content globally via GitHub (public/sanatan-global-db.json)
-// Uses GitHub Git Blobs API (uncached) so files > 1 MB and multi-batch syncs never read stale CDN data.
+// Public GET redirects to static /sanatan-global-db.json (0 MB Fast Origin Transfer).
+// Admin GET (with x-admin-passcode or ?fresh=1) and all POST writes stay live via GitHub Blobs API.
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-passcode');
@@ -18,6 +17,20 @@ export default async function handler(req, res) {
   const GITHUB_BRANCH = (process.env.GITHUB_BRANCH || 'main').trim();
   const FILE_PATH = 'public/sanatan-global-db.json';
   const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || process.env.VITE_ADMIN_PASSWORD || 'admin108').trim();
+
+  // Fast path: Public GET redirects to static CDN file instead of streaming 8+ MB from serverless origin
+  if (req.method === 'GET') {
+    const isAdminRead = Boolean(req.headers['x-admin-passcode']) || req.query?.fresh === '1';
+    if (!isAdminRead) {
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=600');
+      res.setHeader('Location', '/sanatan-global-db.json');
+      return res.status(302).end();
+    }
+  }
+
+  // Uncached headers for Admin reads and all POST writes
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
 
   const ghHeaders = {
     Accept: 'application/vnd.github+json',
@@ -40,7 +53,6 @@ export default async function handler(req, res) {
     if (json.content && json.encoding === 'base64') {
       rawContent = Buffer.from(json.content, 'base64').toString('utf8');
     } else if (json.git_url) {
-      // Uncached Git Blobs API (handles files > 1 MB without raw.githubusercontent.com 5-min CDN staleness)
       const blobRes = await fetch(json.git_url, { headers: ghHeaders });
       if (!blobRes.ok) {
         const bErr = await blobRes.text().catch(() => '');
@@ -132,7 +144,7 @@ export default async function handler(req, res) {
 
       const { sha, data } = await readGithubDb();
 
-      // Fast single-item Admin upsert (for editing 1 image/text without re-uploading 5 MB)
+      // Fast single-item Admin upsert
       if (body.mode === 'upsert' && body.item && body.item.id) {
         const map = new Map(data.items.filter((x) => x && x.id).map((x) => [String(x.id), x]));
         map.set(String(body.item.id), body.item);
@@ -145,7 +157,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, count: nextData.items.length });
       }
 
-      // Chunked batch merge mode (uses uncached Git Blobs API so every batch preserves prior batches!)
+      // Chunked batch merge mode
       if (body.mode === 'batch') {
         const incomingItems = Array.isArray(body.items) ? body.items : [];
         const incomingDeleted = Array.isArray(body.deletedIds) ? body.deletedIds.map(String) : [];
