@@ -93,10 +93,7 @@ export default async function handler(req, res) {
               ? new Date(it.updatedAt).toISOString().split('T')[0]
               : today;
             idLastmodMap.set(sid, modDate);
-          } else if (!seedScriptureIds.includes(sid)) {
-            idLastmodMap.delete(sid);
           } else {
-            // If an existing seed item was unpublished to pending, exclude it
             idLastmodMap.delete(sid);
           }
         }
@@ -135,8 +132,7 @@ export default async function handler(req, res) {
     const enc = encodeURIComponent(id);
     const enUrl = `${baseUrl}/scripture/${enc}`;
     const hiUrl = `${baseUrl}/hi/scripture/${enc}`;
-    const orUrl = `${baseUrl}/or/scripture/${enc}`;
-    for (const loc of [enUrl, hiUrl, orUrl]) {
+    for (const loc of [enUrl, hiUrl]) {
       urls.push(
 `  <url>
     <loc>${loc}</loc>
@@ -145,7 +141,6 @@ export default async function handler(req, res) {
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />
     <xhtml:link rel="alternate" hreflang="hi" href="${hiUrl}" />
-    <xhtml:link rel="alternate" hreflang="or" href="${orUrl}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${enUrl}" />
   </url>`
       );
