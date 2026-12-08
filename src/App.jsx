@@ -5811,7 +5811,35 @@ export default function App() {
               {activeView === 'contact' && (
                 <>
                   <h1 className="text-3xl font-black">Contact &amp; Seva Inquiries</h1>
-                  <form onSubmit={(e) => { e.preventDefault(); showToast('Message received!'); setContactForm({ name: '', email: '', subject: '', message: '' }); }} className="space-y-4">
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        const res = await fetch('https://api.web3forms.com/submit', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                          body: JSON.stringify({
+                            access_key: '95d37a29-47c8-48d5-8643-bcfdbbdf2757',
+                            subject: 'New Inquiry from Sanatan Setu Library',
+                            from_name: 'Sanatan Setu Contact Form',
+                            name: contactForm.name,
+                            email: contactForm.email,
+                            message: contactForm.message
+                          })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                          showToast('Message sent! We will reply soon.');
+                          setContactForm({ name: '', email: '', subject: '', message: '' });
+                        } else {
+                          showToast('Could not send message. Please try again.');
+                        }
+                      } catch {
+                        showToast('Network error. Please try again.');
+                      }
+                    }}
+                    className="space-y-4"
+                  >
                     <input type="text" required value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Your Name" className={`w-full px-4 py-3 rounded-xl border text-sm ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-amber-50/40 border-amber-900/15'}`} />
                     <input type="email" required value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder="Your Email" className={`w-full px-4 py-3 rounded-xl border text-sm ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-amber-50/40 border-amber-900/15'}`} />
                     <textarea rows={4} required value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} placeholder="Message..." className={`w-full px-4 py-3 rounded-xl border text-sm ${darkMode ? 'bg-[#22160F] border-amber-500/25' : 'bg-amber-50/40 border-amber-900/15'}`} />
